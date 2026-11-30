@@ -157,6 +157,7 @@ body.touch #toast{top:30%;font-size:18px}
    <button id="d_chk" style="width:100%">👁 플레이어 돈 확인</button>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><button class="d_sm" data-t="cessna">✈ 경비행기 소환</button><button class="d_sm" data-t="kal">✈ 대한항공 소환</button><button class="d_sm" data-t="jet">✈ 전투기 소환</button><button class="d_sm" data-t="bomber">☢ B-29 소환</button></div>
    <div id="d_list" style="font-size:12px;line-height:1.5;white-space:pre-wrap"></div>
+   <button id="d_rain" style="width:100%">☢ 핵폭탄 비: OFF (9)</button>
    <label style="display:flex;gap:8px;align-items:center"><input id="d_pvp" type="checkbox"> PvP 전체 끄기 (모든 플레이어 공격 무효)</label>
    <label>공지문 (처음 접속한 플레이어에게 1회 표시)<textarea id="d_ann" rows="4" maxlength="600" style="width:100%;box-sizing:border-box" placeholder="업데이트 내용 / 공지"></textarea></label>
    <button id="d_post" style="width:100%">📢 공지 등록</button>
@@ -776,7 +777,7 @@ function nukeFlash(dd){
  el.style.transition='none';el.style.opacity=a;void el.offsetWidth;el.style.transition='opacity 3.2s ease-out';el.style.opacity=0}
 function dropNuke(){
  const pl=PLN.act;if(!pl||!pl.T.bomb)return;
- if(NB.some(b=>b.own===net.id)){feed('핵폭탄이 이미 낙하 중입니다');return}
+ if(NB.some(b=>b.own===net.id&&!b.rain)){feed('핵폭탄이 이미 낙하 중입니다');return}
  const g=surfaceAt(pl.pos[0],pl.pos[1],pl.pos[2],2,2)[0],alt=pl.pos[1]-g;
  if(alt<80){feed('☢ 고도 80m 이상에서 투하하세요','bad');return}
  if(!GAME.dev&&(GAME.missiles<NUKE_COST_M||GAME.needles<NUKE_COST_N)){feed('☢ 핵 투하: 미사일 '+NUKE_COST_M+'개 + 독침 '+NUKE_COST_N+'개 필요 (보유 '+GAME.missiles+' / '+GAME.needles+')','bad');return}
@@ -787,9 +788,9 @@ function dropNuke(){
 }
 function nukeBlast(c,b){
  const sp=selfPos(),dd=Math.hypot(sp[0]-c[0],sp[1]-c[1],sp[2]-c[2]);
- nukeFlash(dd);cam.shake=Math.max(cam.shake,2.2/(1+dd*.0012));
+ if(!(b&&b.rain)||dd<450)nukeFlash(dd);cam.shake=Math.max(cam.shake,2.2/(1+dd*.0012));
  for(let i=0;i<10;i++)explode(add(c,[(Math.random()-.5)*90,Math.random()*30,(Math.random()-.5)*90]),true);
- NFX.push({p:[c[0],c[1],c[2]],t:0});
+  if(NFX.length>=10)NFX.shift();NFX.push({p:[c[0],c[1],c[2]],t:0});
  for(const pc of POL.slice())if(Math.hypot(pc.x-c[0],pc.z-c[2])<NUKE_R*1.4)destroyPolice(pc,90);
  if(b&&b.own!==net.id&&!pvpOn())return;   // PvP 꺼짐: 남의 핵폭탄 피해/보상 없음(연출만)
  const hit=dd<NUKE_R;
@@ -797,8 +798,9 @@ function nukeBlast(c,b){
   if(PLN.act)planeCrash(PLN.act);
   else{const dir=norm([sp[0]-c[0]+(Math.random()-.5),0,sp[2]-c[2]+(Math.random()-.5)]),k=1-dd/NUKE_R;
    car.v=add(car.v,[dir[0]*(150*k+50),110*k+40,dir[2]*(150*k+50)]);car.w=add(car.w,[(Math.random()-.5)*50,(Math.random()-.5)*40,(Math.random()-.5)*50]);car.hitT=.8}
-  if(!GAME.dev){GAME.coins=Math.max(0,GAME.coins-1000);saveGame()}
-  feed('☢ 핵폭발에 휘말렸습니다!  -1000 🪙','bad')
+  if(b&&b.rain){feed('☢ 핵 비에 휘말렸습니다! (코인 영향 없음)','bad')}
+  else{if(!GAME.dev){GAME.coins=Math.max(0,GAME.coins-1000);saveGame()}
+  feed('☢ 핵폭발에 휘말렸습니다!  -1000 🪙','bad')}
  }else if(b&&(b.zone===true||(b.zone===null&&dd<NUKE_ALERT))){
   if(!GAME.dev){GAME.coins+=200;saveGame()}
   feed('☢ 핵폭발에서 벗어났습니다!  +200 🪙');sfx('coin')
@@ -806,7 +808,14 @@ function nukeBlast(c,b){
 }
 function nbBoom(b,send){const i=NB.indexOf(b);if(i<0)return;NB.splice(i,1);nukeBlast(b.p,b);
  if(send&&net.on&&net.send)net.send('x',{k:'nbend',id:b.id,p:b.p.map(r2)})}
+const RAIN={on:false,acc:0,iv:.4};
+function rainSpawn(){
+ const sp=selfPos(),a=Math.random()*6.283,r=Math.sqrt(Math.random())*700;
+ const x=sp[0]+Math.cos(a)*r,z=sp[2]+Math.sin(a)*r,g=surfaceAt(x,500,z,500,500)[0],y=Math.max(g,sp[1])+450+Math.random()*200;
+ const b={id:net.id+'-r'+(++nbSeq),own:net.id,p:[x,y,z],v:[0,-70,0],t:1,rel:true,alt0:y-g,tr:0,wait:0,zone:false,vr:70,rain:true,lastSec:0};
+ NB.push(b);if(net.on&&net.send)net.send('x',{k:'nb',id:b.id,a:net.id,p:b.p.map(r2),v:b.v.map(r2),h:Math.round(b.alt0),r:1})}
 function nbTick(dt){
+ if(RAIN.on&&GAME.dev){RAIN.acc+=dt;while(RAIN.acc>RAIN.iv){RAIN.acc-=RAIN.iv;rainSpawn()}}else RAIN.acc=0;
  for(let i=NB.length-1;i>=0;i--){const b=NB[i];b.t+=dt;
   const g=surfaceAt(b.p[0],b.p[1],b.p[2],1,1)[0],alt=b.p[1]-g;
   if(!b.rel){
@@ -2221,8 +2230,8 @@ function onNetX(pl){
   const okv=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isFinite(+v));if(!okv(pl.p)||!okv(pl.v)||!okv(pl.d)||typeof pl.id!=='string')return;
   FM.push({id:String(pl.id).slice(0,40),own:pl.a,p:pl.p.map(Number),v:pl.v.map(Number),d:norm(pl.d.map(Number)),st:0,t:0,sp:0,tg:null});
  }else if(pl.k==='nb'){
-  if(NB.some(b=>b.id===pl.id)||NB.length>6)return;const okv=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isFinite(+v));if(!okv(pl.p)||!okv(pl.v)||typeof pl.id!=='string')return;
-  NB.push({id:String(pl.id).slice(0,40),own:pl.a,p:pl.p.map(Number),v:pl.v.map(Number),t:0,rel:false,alt0:nz(pl.h,80,5000,300),tr:0,wait:0,zone:null});
+  const rn=!!pl.r&&isDevRemote(pl.a);if(NB.some(b=>b.id===pl.id)||NB.length>(rn?40:6))return;const okv=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isFinite(+v));if(!okv(pl.p)||!okv(pl.v)||typeof pl.id!=='string')return;
+  NB.push(rn?{id:String(pl.id).slice(0,40),own:pl.a,p:pl.p.map(Number),v:[0,-70,0],t:1,rel:true,alt0:nz(pl.h,80,5000,300),tr:0,wait:0,zone:false,vr:70,rain:true,lastSec:0}:{id:String(pl.id).slice(0,40),own:pl.a,p:pl.p.map(Number),v:pl.v.map(Number),t:0,rel:false,alt0:nz(pl.h,80,5000,300),tr:0,wait:0,zone:null});
  }else if(pl.k==='nbend'){
   const b=NB.find(q=>q.id===pl.id);if(!b)return;if(Array.isArray(pl.p)&&pl.p.length===3&&pl.p.every(v=>isFinite(+v)))b.p=pl.p.map(Number);nbBoom(b,false);
  }else if(pl.k==='fmend'){
@@ -2260,6 +2269,16 @@ function devSummon(type){
  if(T.hit.some(l=>{const q=add(pl.pos,mV(pl.R,l));return pointInBox(q[0],q[1],q[2])})){pl.pos[1]+=45;pl.v=mul(f,T.vs*1.7);pl.thr=.8}
  PLN.act=pl;car.v=[0,0,0];car.w=[0,0,0];cam.pp=null;cam.init=false;toast('🛠 소환: '+T.name);sfx('coin')}
 const SUMMON_ORDER=['cessna','kal','jet','bomber'];let summonI=0;
+function devRain(){if(!GAME.dev)return;RAIN.on=!RAIN.on;const bt=document.getElementById('d_rain');if(bt)bt.textContent='☢ 핵폭탄 비: '+(RAIN.on?'ON':'OFF')+' (9)';feed(RAIN.on?'☢ 핵폭탄 비 시작 (코인 영향 없음)':'핵폭탄 비 종료');if(RAIN.on)announceRainOnce()}
+function announceRainOnce(){}
+function eggShow(){
+ if(document.getElementById('egg'))return;
+ const d=document.createElement('div');d.id='egg';d.style.cssText='position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);cursor:pointer';
+ const im=new Image();im.referrerPolicy='no-referrer';im.style.cssText='max-width:86vw;max-height:80vh;border-radius:12px;box-shadow:0 8px 40px #000';
+ im.onerror=()=>{d.remove();toast('🥚 이미지를 불러오지 못했어요 (인터넷 연결 필요)')};
+ im.src='https://c.tenor.com/eI1skdgsNWYAAAAd/tenor.gif';d.appendChild(im);
+ const close=()=>d.remove();d.addEventListener('click',close);setTimeout(close,12000);document.body.appendChild(d);
+}
 let PVP_OFF_UNTIL=0;const pvpOn=()=>performance.now()>PVP_OFF_UNTIL;const BOMBER_FEE=100000;
 const CHT={ghost:false,misPow:1,ndPow:1,burst:1,size:1,onHit:null};
 const nz=(v,lo,hi,d)=>{v=+v;return isFinite(v)?Math.max(lo,Math.min(hi,v)):d};
@@ -2439,6 +2458,7 @@ addEventListener('keydown',e=>{
  if(e.repeat)return;keys[e.code]=true;initAudio();if(actx&&actx.state==='suspended')actx.resume();
  if(e.code==='ArrowUp')keys.KeyW=true;if(e.code==='ArrowDown')keys.KeyS=true;if(e.code==='ArrowLeft')keys.KeyA=true;if(e.code==='ArrowRight')keys.KeyD=true;
  if(e.code==='KeyR'){if(PLN.act)exitPlane();else{resetCar(true);JUMP.cp=null;JUMP.done=false;toast('처음 위치로')}}
+ if(e.code==='Digit9'&&GAME.dev)devRain();
  if(e.code==='Digit8'&&GAME.dev){devSummon(SUMMON_ORDER[summonI%4]);summonI++}
  if(e.code==='Digit1')teleport(1060,60,90,'✈ 인천국제공항');
  if(e.code==='Digit2')teleport(-1350,-135,0,'⚾ 야구장');
@@ -2568,7 +2588,7 @@ function devGive(){
 }
 function bindDev(){
  $('d_sql').value=devSql();$('d_to').addEventListener('mousedown',devRefresh);$('d_to').addEventListener('focus',devRefresh);
- document.querySelectorAll('.d_sm').forEach(b=>b.addEventListener('click',()=>devSummon(b.dataset.t)));$('d_give').addEventListener('click',devGive);$('d_chk').addEventListener('click',devCheck);$('d_pvp').addEventListener('change',devPvp);try{if(localStorage.getItem('ts_pvpoff')==='1'){$('d_pvp').checked=false}}catch(e){}$('d_post').addEventListener('click',postAnn);
+ $('d_rain').addEventListener('click',devRain);document.querySelectorAll('.d_sm').forEach(b=>b.addEventListener('click',()=>devSummon(b.dataset.t)));$('d_give').addEventListener('click',devGive);$('d_chk').addEventListener('click',devCheck);$('d_pvp').addEventListener('change',devPvp);try{if(localStorage.getItem('ts_pvpoff')==='1'){$('d_pvp').checked=false}}catch(e){}$('d_post').addEventListener('click',postAnn);
  for(const id of ['d_amt','d_ann'])$(id).addEventListener('keydown',e=>e.stopPropagation());
  $('ann_ok').addEventListener('click',annDone);
  addEventListener('keydown',e=>{if(annOpen&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();annDone()}},true);
@@ -2701,14 +2721,14 @@ function bindNetUI(){
  $('n_in').addEventListener('click',()=>authDo('in'));$('n_up').addEventListener('click',()=>authDo('up'));
  const ci=$('chatin');
  ci.addEventListener('keydown',e=>{e.stopPropagation();
-  if(e.key==='Enter'){const t=cleanTxt(ci.value.trim());if(t){chatAdd(net.name||'나',t);if(net.on)net.send('c',{n:net.name,t})}ci.value='';ci.blur()}
+  if(e.key==='Enter'){const raw=ci.value.trim().toLowerCase();if(raw==='/tenor'||raw==='/egg'||raw==='이스터에그'){ci.value='';ci.blur();eggShow();return}const t=cleanTxt(ci.value.trim());if(t){chatAdd(net.name||'나',t);if(net.on)net.send('c',{n:net.name,t})}ci.value='';ci.blur()}
   else if(e.key==='Escape'){ci.value='';ci.blur()}});
  ci.addEventListener('blur',()=>{ci.style.display='none'});
  addEventListener('pagehide',()=>{try{if(net.on&&net.send)net.send('b',{i:net.id})}catch(e){}});
 }
 
 /* ============================================================ boot */
-window.__sim={HOLE,car,GAME,pvpOn,devPvp,devCheck,boardPlane,NB,NFX,dropNuke,nbTick,FM,PT,MDL,fireFM,fmTick,CHT,nuke,applyNuke,say:sayAll,fireMissile,MIS,LOOPS,PLN,JUMP,exitPlane,boardPlane,planeStep,teleport,net,netConnect,loadMapFile,get MAPMODE(){return MAPMODE},setPose:(p,q)=>{car.pos=p;car.q=q;car.R=quatToMat(q);car.v=[0,0,0];car.w=[0,0,0]},car,keys,CFG,step:(n=1)=>{for(let i=0;i<n;i++)physStep()},get nitro(){return nitro},set nitro(v){nitro=v},ramps,boxes,resetCar,cam,surfaceAt,
+window.__sim={RAIN,devRain,NB,HOLE,car,GAME,pvpOn,devPvp,devCheck,boardPlane,NB,NFX,dropNuke,nbTick,FM,PT,MDL,fireFM,fmTick,CHT,nuke,applyNuke,say:sayAll,fireMissile,MIS,LOOPS,PLN,JUMP,exitPlane,boardPlane,planeStep,teleport,net,netConnect,loadMapFile,get MAPMODE(){return MAPMODE},setPose:(p,q)=>{car.pos=p;car.q=q;car.R=quatToMat(q);car.v=[0,0,0];car.w=[0,0,0]},car,keys,CFG,step:(n=1)=>{for(let i=0;i<n;i++)physStep()},get nitro(){return nitro},set nitro(v){nitro=v},ramps,boxes,resetCar,cam,surfaceAt,
  GAME,MIS,fireMissile,buyMissiles,POL,NEEDLES,ND,brk,bon,ST,addCoins,startWanted,arrest,fireNeedle,detonateMine,onNetX,spawnPolice,
  run:(sec)=>{const n=Math.round(sec/dt);for(let i=0;i<n;i++){physStep();if(i%4===3){gameTick(dt*4);updateParticles(dt*4)}}},
  frame1:()=>{updateCamera(.016);render()},get sinceUse(){return sinceUse}};
