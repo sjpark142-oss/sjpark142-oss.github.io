@@ -1,0 +1,243 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>테라포밍</title>
+<meta name="claude:search" content="화성 테라포밍 3D 우주선 생존 게임. 이름을 정하고 우주선 안을 걸어 다니며 산소, 물, 식량을 관리하고 우주선을 고쳐 붉은 화성을 푸른 행성으로 바꾼다. 셰이더로 그린 지구와 화성, 과학사전이 있다.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#000;color:#bbb;font:15px/1.5 system-ui,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0}
+button{background:#2a2a2a;color:#ccc;border:1px solid #555;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}button:hover{background:#3a3a3a}
+input{background:#111;color:#ddd;border:1px solid #555;border-radius:8px;padding:10px;font-size:20px;text-align:center;width:min(300px,80vw)}
+.scr{position:fixed;inset:0;z-index:9;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.pn{background:#1c1c1c;border:1px solid #444;border-radius:12px;padding:18px 22px;max-width:560px}
+h1{font-size:54px;letter-spacing:.3em;margin:0;color:#ddd;font-weight:300}
+#win{position:fixed;inset:7vh 8vw;border:14px solid #262626;border-radius:44px;box-shadow:0 0 0 100vmax #0d0d0d;pointer-events:none;display:none;z-index:2}
+#cap{position:fixed;left:0;right:0;bottom:6vh;text-align:center;font-size:20px;color:#ddd;z-index:3;display:none;padding:0 20px;text-shadow:0 0 8px #000}
+#fl{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}
+#hud>*{pointer-events:auto}
+#bars{position:absolute;left:12px;top:12px;background:#1c1c1ccc;border:1px solid #444;border-radius:10px;padding:8px 10px;width:190px}
+.b{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}.b span{width:56px}.b i{flex:1;height:8px;background:#333;border-radius:4px;overflow:hidden}.b u{display:block;height:100%;background:#aaa;text-decoration:none}
+#tp{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+#obj{position:absolute;left:50%;transform:translateX(-50%);top:12px;background:#1c1c1ccc;border:1px solid #444;border-radius:10px;padding:6px 14px;font-size:14px;max-width:34vw;text-align:center}
+#pr{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:#1c1c1cdd;border:1px solid #555;border-radius:10px;padding:8px 16px;text-align:center;max-width:90vw}
+#ts{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;color:#ddd;font-size:15px;text-align:center;max-width:90vw;text-shadow:0 0 6px #000}
+#cod,#ask{position:fixed;inset:0;z-index:12;background:#000c;display:none;align-items:center;justify-content:center}
+#cod .pn{max-height:80vh;overflow:auto;width:min(640px,92vw)}#cod h3{margin:14px 0 2px;color:#ddd;font-size:16px}#cod p{margin:0;font-size:14px}
+</style></head><body>
+<div id="win"></div><div id="cap"></div><div id="fl"></div>
+<div id="hud"><div id="bars"></div><div id="obj"></div>
+<div id="tp"><span id="clk" class="pn" style="padding:6px 12px"></span><button id="bg">중력</button><button id="bv">🛰 밖 보기(C)</button><button id="bc">📖 과학사전(B)</button><button id="bs">⏩ x1</button></div>
+<div id="pr"></div><div id="ts"></div></div>
+<div class="scr" id="sT" style="display:flex"><h1>테라포밍</h1><div style="color:#777">화성에 새 지구를 만드는 이야기</div><button id="go">시작하기</button><div style="color:#666;font-size:13px">이동 WASD · 상호작용 E · 밖 보기 C · 과학사전 B</div></div>
+<div class="scr" id="sN"><div style="font-size:20px">당신의 이름은 무엇인가요?</div><input id="nm" maxlength="8" placeholder="이름 입력"><button id="ok">확인</button></div>
+<div class="scr" id="sD"><div class="pn"><div id="dt" style="font-size:20px;color:#ddd"></div><p id="dd"></p><button id="re">다시 도전하기</button></div></div>
+<div class="scr" id="sW"><div class="pn"><div id="wt" style="font-size:22px;color:#ddd"></div><p id="wd"></p><button id="re2">다시 하기</button></div></div>
+<div id="cod"><div class="pn" id="cb"></div></div>
+<div id="ask"><div class="pn"><p id="aq" style="font-size:17px;color:#ddd"></p><button id="ay">예</button> <button id="an">아니오</button></div></div>
+<button id="skip" style="position:fixed;right:14px;bottom:14px;z-index:6;display:none">건너뛰기 ▶</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),rnd=Math.random,fmt=s=>Math.max(0,s|0)/60|0?((Math.max(0,s|0)/60|0)+'분 '+(Math.max(0,s|0)%60)+'초'):(Math.max(0,s|0)+'초');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,7000);
+addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+/* ---------- 셰이더 ---------- */
+const NS=`float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float n(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p*=2.03;a*=.5;}return s;}`;
+function planet(M,r){
+ const u={uT:{value:0},uM:{value:M},uTime:{value:0},uL:{value:new THREE.Vector3(1,.4,.6)}};
+ const m=new THREE.Mesh(new THREE.SphereGeometry(r,96,64),new THREE.ShaderMaterial({uniforms:u,
+ vertexShader:`varying vec3 vP,vN;void main(){vP=position;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:NS+`uniform float uT,uM,uTime;uniform vec3 uL;varying vec3 vP,vN;
+ void main(){vec3 p=normalize(vP);float e=fbm(p*2.6+uM*9.),lat=abs(p.y);float d=clamp(dot(normalize(vN),normalize(uL)),0.,1.);vec3 col;
+ if(uM<.5){float land=smoothstep(.52,.54,e);vec3 oc=mix(vec3(.01,.06,.22),vec3(.04,.28,.55),e*1.6);
+  vec3 gr=mix(vec3(.12,.38,.1),vec3(.45,.38,.22),smoothstep(.56,.75,e));gr=mix(gr,vec3(.55,.42,.22),uT*.8);
+  col=mix(oc,gr,land);col=mix(col,vec3(.95),smoothstep(.82,.9,lat+(e-.5)*.1)*(1.-uT*.8));
+  col=mix(col,vec3(1.),smoothstep(.52,.78,fbm(p*5.+uTime*.015))*.75);
+ }else{float sea=.40+uT*.14;vec3 rust=mix(vec3(.55,.22,.1),vec3(.8,.45,.25),fbm(p*9.));rust=mix(rust,vec3(.3,.12,.07),smoothstep(.5,.7,e));
+  float wet=step(e,sea)*smoothstep(.15,.4,uT);vec3 oc=mix(vec3(.02,.1,.3),vec3(.05,.35,.6),e*2.);
+  float veg=smoothstep(.3,.75,uT)*(1.-smoothstep(sea,sea+.16,e))*(1.-smoothstep(.6,.85,lat));
+  col=mix(rust,vec3(.15,.4,.12),veg);col=mix(col,oc,wet);col=mix(col,vec3(.95),smoothstep(.86-uT*.06,.9,lat)*(1.-uT*.9));
+  col=mix(col,vec3(1.),smoothstep(.55,.8,fbm(p*5.+uTime*.02))*uT*.6);}
+ col*=.05+d*1.1;gl_FragColor=vec4(col,1.);}`}));
+ const a=new THREE.Mesh(new THREE.SphereGeometry(r*1.05,64,48),new THREE.ShaderMaterial({uniforms:{uT:u.uT,uM:u.uM},
+ vertexShader:`varying vec3 vN,vV;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
+ fragmentShader:`uniform float uT,uM;varying vec3 vN,vV;void main(){float f=pow(1.-abs(dot(vN,vV)),2.);vec3 c=uM<.5?vec3(.3,.6,1.):mix(vec3(1.,.55,.35),vec3(.3,.65,1.),uT);gl_FragColor=vec4(c,f*(uM<.5?1.:.2+.8*uT));}`,
+ transparent:true,blending:THREE.AdditiveBlending,side:THREE.BackSide,depthWrite:false}));
+ const g=new THREE.Group();g.add(m,a);g.u=u;g.m=m;return g;}
+const ie=planet(0,30),mars=planet(1,90),earth=planet(0,40);earth.u.uT.value=.3;
+sc.add(ie,mars,earth);
+(function(){const N=3500,p=new Float32Array(N*3);for(let i=0;i<N;i++){const a=rnd()*6.283,b=Math.acos(2*rnd()-1);p.set([4500*Math.sin(b)*Math.cos(a),4500*Math.cos(b),4500*Math.sin(b)*Math.sin(a)],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ sc.add(window.stars=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:`uniform float t;void main(){gl_PointSize=1.2+1.8*fract(sin(dot(position.xy,vec2(12.9,78.2)))*437.5)*(.7+.3*sin(t*2.+position.x));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`void main(){gl_FragColor=vec4(.85,.9,1.,1.);}`,depthWrite:false})));})();
+/* ---------- 우주선 외관 ---------- */
+const ship=new THREE.Group();sc.add(ship);ship.visible=false;
+const M1=new THREE.MeshStandardMaterial({color:0xa5abb2,metalness:.85,roughness:.35}),M2=new THREE.MeshStandardMaterial({color:0x4b5157,metalness:.8,roughness:.5,side:THREE.DoubleSide}),WM=new THREE.MeshBasicMaterial({color:0xffe9a8}),OR=new THREE.MeshBasicMaterial({color:0xff6a2a});
+const Y=new THREE.Vector3(0,1,0);
+function rod(a,b,r,m){const d=b.clone().sub(a),L=d.length(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6),m||M2);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(Y,d.normalize());return c}
+const core=new THREE.Mesh(new THREE.CylinderGeometry(5,5,60,32),M1);core.rotation.x=Math.PI/2;ship.add(core);
+const nose=new THREE.Mesh(new THREE.ConeGeometry(5,9,32),M1);nose.rotation.x=Math.PI/2;nose.position.z=34.5;ship.add(nose);
+for(let z=-25;z<=25;z+=10){const b=new THREE.Mesh(new THREE.CylinderGeometry(5.15,5.15,.8,32),M2);b.rotation.x=Math.PI/2;b.position.z=z;ship.add(b)}
+const bell=new THREE.Mesh(new THREE.CylinderGeometry(2.6,5,7,24,1,true),M2);bell.rotation.x=Math.PI/2;bell.position.z=-33.5;ship.add(bell);
+const flame=new THREE.Mesh(new THREE.ConeGeometry(3,18,24,1,true),new THREE.ShaderMaterial({uniforms:{t:{value:0}},transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,
+ vertexShader:`varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+ fragmentShader:`uniform float t;varying float y;void main(){float k=clamp((y+9.)/18.,0.,1.);float f=.7+.3*sin(t*40.+y*3.);gl_FragColor=vec4(mix(vec3(.4,.6,1.),vec3(1.,.7,.3),1.-k)*f,k*.9);}`}));
+flame.rotation.x=-Math.PI/2;flame.position.z=-46;flame.visible=false;ship.add(flame);
+const ring=new THREE.Group();ring.position.z=4;ship.add(ring);const junk=[];
+const P=(a,r,z)=>new THREE.Vector3(Math.cos(a)*r,Math.sin(a)*r,z);
+for(let i=0;i<10;i++){const a=i/10*6.2832,a2=(i+1)/10*6.2832,gone=i>=3&&i<=5,gone2=(i+1)>=3&&(i+1)<=5;
+ if(!gone){const rm=new THREE.Mesh(new THREE.BoxGeometry(8,6,14),M1);rm.position.copy(P(a,23,0));rm.rotation.z=a;ring.add(rm);
+  const w=new THREE.Mesh(new THREE.BoxGeometry(.1,2.2,9),WM);w.position.x=4.05;rm.add(w);
+  for(const z of[-5,5]){ring.add(rod(P(a,5,z),P(a,19,z),.3));}
+  ring.add(rod(P(a,5,-5),P(a,19,5),.2));ring.add(rod(P(a,5,5),P(a,19,-5),.2));
+  if(!gone2||true){if(!gone2)for(const z of[-5,5])ring.add(rod(P(a,19,z),P(a2,19,z),.25))}
+ }else{ring.add(rod(P(a,5,0),P(a+.12,13,1),.3));const g=new THREE.Mesh(new THREE.SphereGeometry(.7,8,8),OR);g.position.copy(P(a+.12,13,1));ring.add(g);
+  for(let k=0;k<3;k++){const j=new THREE.Mesh(new THREE.BoxGeometry(2+rnd()*2,1+rnd(),2),M2);j.position.copy(P(a+(rnd()-.5)*.4,24+rnd()*10,(rnd()-.5)*12));j.userData.r=[rnd()*.5,rnd()*.5,rnd()*.5];ring.add(j);junk.push(j)}}}
+const sun=new THREE.DirectionalLight(0xfff2dd,1.6);sun.position.set(1,.4,.6);sc.add(sun);
+const hemi=new THREE.HemisphereLight(0xaabbdd,0x222233,.3);sc.add(hemi);
+/* ---------- 우주선 내부 ---------- */
+const IN=new THREE.Group();IN.position.y=-1000;sc.add(IN);
+const mk=(w,h,d,x,y,z,c,em)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),em?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.3}));m.position.set(x,y,z);IN.add(m);return m};
+mk(82,.4,12,40,-.2,0,0x5a5f66);mk(82,7,.4,40,3.5,-5.2,0x3c4248);mk(82,.4,12,40,7,0,0x3c4248);mk(.4,7,12,-.2,3.5,0,0x3c4248);mk(.4,7,12,80.2,3.5,0,0x3c4248);
+for(let x=4;x<80;x+=8){mk(.5,7,.5,x,3.5,-5,0x6b7178);mk(5,.1,1,x+4,6.7,0,0xdfe6ee,1)}
+const door=mk(.4,7,10,14,3.5,-.3,0x7a4a2a);
+const STN=[['pc',5,'컴퓨터','방문을 열어 줘요',0x66aaff],['bed',10,'침대·지구사진','쉬면서 마음을 달래요',0x998899],['grav',18,'인공중력 스위치','켜면 중력이 생기지만 연료를 써요',0xffcc55],['suit',24,'우주복 보관함','우주복 입고 벗기',0xeeeeee],['air',29,'에어록(출입문)','밖에서 잔해를 모아 수리재료를 얻어요',0xff8844],
+['o2',35,'산소 발생기','물을 전기분해해 산소(O₂)를 만들어요',0x66ddff],['h2o',41,'물 재활용기','소변·땀을 증류해 물로 되돌려요',0x4488ff],['meat',47,'세포 배양기','소 근육세포를 길러 고기를 만들어요 (25초)',0xdd6666],['farm',53,'수경 재배실','채소를 키워요 (40초)',0x66cc66],
+['solar',59,'태양전지 제어반','태양전지를 고쳐 전기를 만들어요 (재료15)',0xffee66],['fix',65,'선체 수리대','재료10으로 선체 +14%',0xaaaaaa],['boost',71,'부스터 정비대','가운데 부스터를 정비해요 (재료20)',0xff9955],['nav',77,'조종실','화성 감속 연소 · 테라포밍 명령',0xcc88ff]];
+STN.forEach(s=>{s.cd=0;s.b=0;mk(3,2.4,1.4,s[1],1.2,-4.2,s[4]).material.color.multiplyScalar(.55);mk(2.2,.9,.1,s[1],1.5,-3.45,s[4],1);
+ const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(20,20,20,.8)';x.fillRect(0,0,256,64);x.fillStyle='#ccc';x.font='bold 26px sans-serif';x.textAlign='center';x.fillText(s[2],128,42);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(4.4,1.1,1);sp.position.set(s[1],3.6,-4);IN.add(sp);});
+const ip=[10,40,70].map(x=>{const l=new THREE.PointLight(0xdde8ff,.9,45);l.position.set(x,5.5,0);IN.add(l);return l});
+const pl=new THREE.Group();IN.add(pl);
+const bm=new THREE.MeshStandardMaterial({color:0x5a6f8f,roughness:.6}),sk=new THREE.MeshStandardMaterial({color:0xe0b090});
+const pa=(g,m,y)=>{const o=new THREE.Mesh(g,m);o.position.y=y;pl.add(o);return o};
+pa(new THREE.CylinderGeometry(.42,.42,1.3,14),bm,1.05);pa(new THREE.CylinderGeometry(.38,.38,.5,12),new THREE.MeshStandardMaterial({color:0x333a44}),.25);pa(new THREE.SphereGeometry(.36,16,12),sk,1.95);
+pa(new THREE.SphereGeometry(.39,16,12,0,6.283,0,1.6),new THREE.MeshStandardMaterial({color:0x2a1a10}),2.02);
+const pack=pa(new THREE.BoxGeometry(.6,.9,.3),new THREE.MeshStandardMaterial({color:0x888888}),1.1);pack.position.z=-.4;pack.visible=false;
+const helm=pa(new THREE.SphereGeometry(.55,16,12),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.28}),1.95);helm.visible=false;
+pl.position.set(3,0,0);
+/* ---------- 상태 ---------- */
+let S,mode='title',name='',I=0,spd=1,shake=0,ext=false,ea=0,pv={x:0,z:0},ask=null;
+const BARS=[['o2','산소'],['water','물'],['food','식량'],['stress','스트레스'],['hull','선체'],['power','전력'],['fuel','연료'],['terra','테라포밍']];
+$('bars').innerHTML=BARS.map(b=>`<div class="b"><span>${b[1]}</span><i><u id="b_${b[0]}"></u></i></div>`).join('')+'<div class="b"><span>재료</span><b id="mat" style="font-weight:400"></b></div>';
+function init(){S={t:0,o2:80,water:70,food:60,stress:10,hull:50,power:45,fuel:60,terra:0,mat:10,door:0,suit:0,solar:0,boost:0,grav:0,orb:0,tstep:0,tprog:0,tw:0,outside:0,burn:0,th:0,st:0,warn:0,ev:EV.map(e=>({...e}))};STN.forEach(s=>{s.cd=0;s.b=0});}
+const EV=[{t:200,w:1},{t:560,w:1},{t:980,w:1},{t:1320,w:1},{t:330,m:'☀ 태양 플레어! 전력과 마음이 흔들려요',f:()=>{S.power-=12;S.stress+=12}},{t:700,m:'💧 수도관이 샜어요! 물이 줄었어요',f:()=>S.water-=22},{t:880,m:'999명의 얼굴이 떠올라요… 마음이 무거워요',f:()=>S.stress+=18},{t:1150,m:'🥩 배양기가 오염됐어요. 식량이 줄었어요',f:()=>S.food-=20},{t:1500,m:'🔴 화성 중력권이에요! 450초 안에 조종실에서 감속 연소!',f:()=>{}}];
+const STEPS=['① 궤도 반사경으로 극관을 데워요. 얼어 있던 CO₂가 기체가 되어 온실효과가 시작돼요','② 온실가스(PFC) 공장을 가동해요. 열이 우주로 새지 않게 붙잡아요','③ 남세균을 뿌려요. 광합성으로 산소를 만들어요','④ 이끼와 씨앗, 생물 배아를 깨워요','⑤ 오존층과 자기장 보호막을 세워 바다를 지켜요'];
+const D={debris:['우주 쓰레기가 우주선에 부딪혔어요','지구 궤도의 파편은 초속 약 7.5km로 날아요. 총알보다 10배쯤 빨라서 작은 조각도 위험해요. 선체를 튼튼히 고쳐 두면 버틸 수 있어요.'],
+vac:['우주복 없이 밖으로 나가 버렸어요','우주는 진공이라 공기도, 몸을 눌러 주는 압력도 없어요. 에어록을 열기 전에는 꼭 우주복부터 입어요.'],
+thirst:['물이 모두 떨어졌어요','사람은 물이 없으면 며칠을 버티기 어려워요. 물 재활용기를 자주 돌려요.'],
+starve:['식량이 모두 떨어졌어요','몸은 먹을 것이 없으면 힘을 낼 수 없어요. 세포 배양기로 고기를, 수경재배로 채소를 만들어요.'],
+stress:['마음이 너무 지쳐서 몸이 멈췄어요','스트레스 호르몬(코르티솔)이 오래 높으면 심장이 견디지 못해요. 쉬는 것도 중요한 임무예요.'],
+crash:['화성에 너무 빠르게 다가갔어요','속도를 줄이지 못하면 초속 수 km로 대기에 부딪혀요. 연료를 아끼고 제때 감속 연소를 해야 해요.']};
+const COD=[['🌍 온난화와 기후변화','이산화탄소(CO₂)와 메테인이 열을 붙잡는 온실효과가 커지면 지구가 뜨거워져요. 얼음이 녹고 바다가 올라와요.'],
+['🛰 케슬러 증후군','우주 쓰레기끼리 부딪혀 조각이 늘어나고, 그 조각이 또 부딪히는 연쇄 반응이에요.'],
+['🌀 인공중력','우주선이 회전하면 원심력이 생겨요. a=ω²r. 반지름이 클수록 천천히 돌아도 지구 중력(9.8m/s²)을 만들 수 있어요. 무중력이 길면 뼈와 근육이 약해져요.'],
+['🧑‍🚀 진공과 우주복','우주에는 공기가 없어서 압력이 0이에요. 우주복은 압력, 산소, 온도를 지켜 줘요.'],
+['🥩 배양육','소의 근육 줄기세포를 영양액에서 키우면 동물을 키우지 않고도 고기를 얻어요. 물과 전기가 꼭 필요해요.'],
+['💧 물과 산소','물(H₂O)을 전기로 분해하면 산소(O₂)와 수소(H₂)가 나와요. 우주정거장에서는 소변도 증류해 물로 되돌려요.'],
+['🚀 감속 연소','로켓은 속도를 줄이려면 진행 방향의 반대로 연료를 내뿜어요. 연료가 곧 속도 조절권이라 인공중력에 쓰면 모자라요.'],
+['🔴 화성 테라포밍','화성은 대기가 지구의 약 1%예요. 극관의 CO₂를 녹여 온실효과를 만들고, 남세균·식물로 산소를 만들고, 자기장으로 보호해야 해요.'],
+['💗 스트레스와 마음','코르티솔은 위험에 대비하는 호르몬이지만 오래 높으면 해로워요. 쉬기, 좋은 식사, 사진 보기가 도움이 돼요.']];
+$('cb').innerHTML='<div style="text-align:right"><button id="cx">닫기</button></div>'+COD.map(c=>`<h3>${c[0]}</h3><p>${c[1]}</p>`).join('');
+const cod=()=>{$('cod').style.display=$('cod').style.display=='flex'?'none':'flex'};$('cx').onclick=cod;$('bc').onclick=cod;
+/* ---------- 흐름 ---------- */
+const show=id=>document.querySelectorAll('.scr').forEach(e=>e.style.display=e.id==id?'flex':'none');
+$('go').onclick=()=>{show('sN');$('nm').focus()};
+$('ok').onclick=()=>{name=($('nm').value.trim()||'우주소년').slice(0,8);show('');startIntro()};
+$('nm').onkeydown=e=>{if(e.key=='Enter')$('ok').onclick()};
+$('re').onclick=$('re2').onclick=()=>{show('');startPlay()};
+$('skip').onclick=()=>startPlay();
+$('bs').onclick=()=>{spd=spd==1?3:1;$('bs').textContent='⏩ x'+spd};
+$('bg').onclick=()=>act(STN[2]);$('bv').onclick=()=>{ext=!ext};
+$('ay').onclick=()=>{$('ask').style.display='none';ask&&ask();ask=null};$('an').onclick=()=>{$('ask').style.display='none';ask=null};
+const toast=m=>{$('ts').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('ts').textContent='',6500)};
+const N=()=>name;
+const CAPS=[[0,()=>`승객 ‘${N()}’, 1,000명 중 한 명으로 뽑혔어요.`],[6,()=>'지구는 점점 뜨거워졌어요. 얼음은 녹고, 바다는 넘쳤고, 폭풍은 거세졌죠.'],[14,()=>'우주선에는 생물들의 배아와 인류의 과학 지식이 실려 있어요.'],[22,()=>'창밖으로 푸른 지구가 멀어져 가요…'],[32,()=>'목적지는 화성. 새로운 지구를 만들 거예요.'],[44,()=>'…어? 출발했던 곳에서 무언가 번쩍였어요!'],[50,()=>'우주 쓰레기가 떨어졌어요! 폭발이에요!'],[53,()=>'쾅!!'],[57,()=>'…'],[60,()=>`눈을 떠 보니 ${N()}의 방 안이에요. 컴퓨터가 문을 닫아 ${N()}의 몸을 지켜 주었어요.`]];
+const site=new THREE.Sprite(new THREE.SpriteMaterial({map:(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.3,'#ffcc66');g.addColorStop(.7,'rgba(255,90,20,.4)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})(),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+site.position.set(-Math.sin(1),.15,Math.cos(1)).normalize().multiplyScalar(30.3);site.visible=false;ie.m.add(site);
+let deb=[];
+function startIntro(){mode='intro';I=0;deb.forEach(d=>sc.remove(d));deb=[];ship.visible=false;IN.visible=false;mars.visible=earth.visible=false;ie.visible=true;
+ $('win').style.display='block';$('cap').style.display='block';$('skip').style.display='block';$('hud').style.display='none';site.visible=false;sun.intensity=1.6;hemi.intensity=.2;$('fl').style.background='#fff'}
+function startPlay(){init();mode='play';ie.visible=false;ship.visible=true;IN.visible=true;ext=false;$('win').style.display='none';$('cap').style.display='none';$('skip').style.display='none';$('hud').style.display='block';
+ pl.position.set(3,0,0);pv={x:0,z:0};door.position.y=3.5;$('fl').style.background='#000';$('fl').style.opacity=1;$('fl').style.transition='opacity 3s';setTimeout(()=>$('fl').style.opacity=0,60);setTimeout(()=>$('fl').style.transition='',3200);
+ toast(`${name}의 우주선이 크게 다쳤어요. 컴퓨터(E)부터 눌러 봐요!`)}
+function intro(dt,T){I+=dt;const k=I;ie.position.set(0,0,-60-k*1.4);ie.m.rotation.y=k*.02;cam.position.set(0,0,0);cam.rotation.set(0,0,0);
+ let c='';CAPS.forEach(x=>{if(k>=x[0])c=x[1]()});$('cap').textContent=c;
+ if(k>49.5&&k<57){site.visible=true;const q=k-49.5;site.material.opacity=Math.max(0,1-q/6);site.scale.setScalar(Math.min(q*14,60)+1)}
+ if(k>=50&&!deb.length)for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.5+rnd()*1.2,.4+rnd(),.5+rnd()),M2);site.getWorldPosition(m.position);m.userData.v=new THREE.Vector3((rnd()-.5)*8,(rnd()-.5)*8+4,-0).sub(m.position).multiplyScalar(.0);
+  const to=new THREE.Vector3((rnd()-.5)*3,(rnd()-.5)*3,0).sub(m.position).normalize().multiplyScalar(30+rnd()*25);m.userData.v=to;sc.add(m);deb.push(m)}
+ deb.forEach(d=>{d.position.addScaledVector(d.userData.v,dt);d.rotation.x+=dt*3;d.rotation.y+=dt*2});
+ if(k>53&&k<56)shake=Math.max(shake,1.2);
+ const f=$('fl');if(k>53&&k<53.4)f.style.opacity=1;else if(k>=53.4&&k<56)f.style.opacity=Math.max(0,1-(k-53.4)/1.2)*.7;else if(k<53)f.style.opacity=0;
+ if(k>=56.5){f.style.background='#000';f.style.opacity=1}
+ if(k>=64)startPlay();}
+/* ---------- 플레이 ---------- */
+const K={};addEventListener('keydown',e=>{K[e.code]=1;if(mode!='play')return;if(e.code=='KeyE')interact();if(e.code=='KeyC')ext=!ext;if(e.code=='KeyB')cod();if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>K[e.code]=0);
+const near=()=>{if(ext||S.outside>0)return null;let b=null;STN.forEach(s=>{if(Math.abs(s[1]-pl.position.x)<2.3&&(!b||Math.abs(s[1]-pl.position.x)<Math.abs(b[1]-pl.position.x)))b=s});return b};
+const interact=()=>{const s=near();s&&act(s)};
+function cost(p,w,m){if(S.power<p||S.water<w||S.mat<m){toast('모자라요: '+(S.power<p?'전력 ':'')+(S.water<w?'물 ':'')+(S.mat<m?'수리재료(에어록 밖에서 구해요)':''));return 0}S.power-=p;S.water-=w;S.mat-=m;return 1}
+function work(s,sec,fn,msg){if(s.b>0)return toast('작동 중이에요 ('+(s.b|0)+'초)');s.b=sec;s.fn=fn;toast(msg)}
+function act(s){if(mode!='play'||(s[0]!='grav'&&!S.door&&s[0]!='pc'))return;if(S.outside>0)return;
+ switch(s[0]){
+ case'pc':if(!S.door){S.door=1;toast('컴퓨터가 방문을 열었어요. 이제 우주선 안을 살펴봐요!')}else toast(`선체 ${S.hull|0}% · 전력 ${S.power|0}% · 연료 ${S.fuel|0}%`);break;
+ case'bed':if(s.cd>0)return toast('조금 있다가 다시 쉴 수 있어요');S.stress-=22;s.cd=12;toast('지구 사진을 보며 쉬었어요. 마음이 편안해졌어요');break;
+ case'grav':if(!S.door&&!S.grav)return;if(!S.grav&&S.power<5)return toast('전력이 부족해요');S.grav^=1;toast(S.grav?'인공중력 ON: 우주선이 돌아요. 연료를 써요':'인공중력 OFF: 몸이 둥둥 떠요 (연료 절약)');break;
+ case'suit':S.suit^=1;toast(S.suit?'우주복을 입었어요':'우주복을 벗었어요');break;
+ case'air':if(S.suit)goEva();else{$('aq').textContent='우주복을 입지 않았어요! 그래도 문을 열까요?';ask=()=>die('vac');$('ask').style.display='flex'}break;
+ case'o2':cost(6,8,0)&&work(s,3,()=>{S.o2+=32;toast('산소가 늘었어요')},'물을 전기분해해요 (2H₂O → 2H₂ + O₂)');break;
+ case'h2o':cost(5,0,0)&&work(s,4,()=>{S.water+=28;toast('물이 맑게 돌아왔어요')},'증류와 여과를 해요');break;
+ case'meat':cost(6,10,0)&&work(s,25,()=>{S.food+=36;S.stress-=4;toast('배양육이 완성됐어요!')},'소 근육세포를 길러요… 25초');break;
+ case'farm':cost(0,6,0)&&work(s,40,()=>{S.food+=22;toast('채소를 수확했어요')},'채소를 키워요… 40초');break;
+ case'solar':if(S.solar)toast('태양전지는 이미 잘 작동해요');else cost(0,0,15)&&(S.solar=1,toast('태양전지가 빛에서 전기를 만들어요!'));break;
+ case'fix':if(S.hull>=100)return toast('선체가 튼튼해요');cost(3,0,10)&&(S.hull=Math.min(100,S.hull+14),toast('선체를 때웠어요 (+14%)'));break;
+ case'boost':if(S.boost)toast('부스터는 이미 준비됐어요');else cost(0,0,20)&&(S.boost=1,toast('부스터 점검 완료!'));break;
+ case'nav':nav();break}}
+function nav(){if(!S.orb){if(S.t<1500)toast('화성이 아직 멀어요. 약 25분 뒤에 감속해야 해요');else if(!S.boost)toast('부스터 정비가 먼저예요');else if(S.fuel<28)toast('연료가 모자라요! 인공중력을 꺼서 아꼈어야 했어요');else if(S.hull<45)toast('선체가 너무 약해요. 먼저 수리해요');else{S.fuel-=26;S.orb=1;S.burn=7;shake=1.5;toast('감속 연소 성공! 화성 궤도에 들어왔어요')}}
+ else if(S.tstep>=5)return;else if(S.tw)toast('진행 중이에요');else if(S.hull<40)toast('선체를 먼저 수리해요');else if(cost(8,8,0)){S.tw=1;toast(STEPS[S.tstep])}}
+function goEva(){S.outside=8;pl.visible=false;toast('에어록을 열고 잔해를 모으는 중…')}
+function die(c){if(mode!='play')return;mode='dead';$('dt').textContent=`${name}의 여행이 여기서 멈췄어요. ${D[c][0]}.`;$('dd').textContent=D[c][1];$('hud').style.display='none';show('sD')}
+function win(){mode='win';$('wt').textContent=`${name}이(가) 해냈어요! 화성에 바다와 숲이 생겼어요.`;$('wd').textContent='배아에서 깨어난 생명들이 붉은 땅 위에서 자라요. 약 50분의 여행 끝에 인류의 두 번째 집이 열렸어요. 이제 지구의 소중함을 기억하며 함께 살아가요.';$('hud').style.display='none';show('sW')}
+function tick(dt){S.t+=dt;if(S.stm)S.stm=0;const gr=S.grav;
+ S.o2-=(S.power<=0?.07:.035)*dt;S.water-=.05*dt;S.food-=.04*dt;S.power+=((S.solar?.12:0)-.04-(gr?.07:0))*dt;if(gr){S.fuel-=.04*dt;if(S.power<=0){S.grav=0;toast('전력이 없어 인공중력이 꺼졌어요')}}
+ let sr=.008+(S.o2<25?.06:0)+(S.water<20?.05:0)+(S.food<20?.05:0)+(S.hull<35?.03:0)+(gr?0:.01)+(S.warn>0?.05:0)+(S.o2<=0?.5:0);S.stress+=sr*dt;
+ if(S.warn>0)S.warn-=dt;S.burn>0&&(S.burn-=dt);
+ STN.forEach(s=>{if(s.cd>0)s.cd-=dt;if(s.b>0){s.b-=dt;if(s.b<=0){s.b=0;s.fn&&s.fn()}}});
+ if(S.outside>0){S.outside-=dt;if(S.outside<=0){S.outside=0;pl.visible=true;S.mat+=18+(rnd()*8|0);toast('잔해에서 수리재료를 모았어요!');if(rnd()<.25){if(S.hull<35)die('debris');else{S.hull-=8;S.stress+=12;shake=1;toast('작은 파편이 스쳤어요! 선체와 마음이 흔들려요')}}}}
+ for(const k of['o2','water','food','stress','hull','power','fuel'])S[k]=Math.max(0,Math.min(100,S[k]));
+ S.th=S.water<=0?S.th+dt:0;S.st=S.food<=0?S.st+dt:0;if(S.th>12)die('thirst');if(S.st>25)die('starve');if(S.stress>=100)die('stress');
+ S.ev.forEach(e=>{if(e.d)return;if(e.w){if(S.t>=e.t-12&&!e.a){e.a=1;S.warn=12;toast('🚨 경보! 우주 쓰레기가 12초 뒤에 와요! 안쪽에서 버텨요')}if(S.t>=e.t){e.d=1;shake=2;if(S.outside>0||S.hull<35)die('debris');else{S.hull-=22;S.stress+=10;toast('쾅! 파편이 스쳤어요. 선체가 상했어요')}}}else if(S.t>=e.t){e.d=1;toast(e.m);e.f()}});
+ if(!S.orb&&S.t>1950)die('crash');
+ if(S.tw){S.tprog+=dt/160;if(S.tprog>=1){S.tstep++;S.tprog=0;S.tw=0;if(S.tstep>=5)win();else toast('단계 완료! 다음 명령을 내려요')}}
+ S.terra=(S.tstep+S.tprog)*20}
+const pa2=new THREE.Vector3();
+function play(dt,T){tick(dt*spd,T);if(mode!='play')return;
+ const gr=S.grav;ring.rotation.z+=(gr?.667:0)*dt*0+(S.rz=(S.rz||0)+((gr?.667:0)-(S.rz||0))*dt*.5)*dt;junk.forEach(j=>{j.rotation.x+=j.userData.r[0]*dt;j.rotation.y+=j.userData.r[1]*dt});
+ flame.visible=S.burn>0;flame.material.uniforms.t.value=T;
+ const md=S.orb?330:Math.max(330,3200-S.t*1.9);mars.position.set(.6*md,-.15*md,-.78*md);mars.u.uT.value=S.terra/100;mars.visible=earth.visible=ext;earth.position.set(-1800,400,1300);
+ // 이동
+ if(S.outside<=0){const ix=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),iz=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);
+  if(gr){pv.x=ix*7;pv.z=iz*7}else{pv.x=(pv.x+ix*10*dt)*.985;pv.z=(pv.z+iz*10*dt)*.985;const s=Math.hypot(pv.x,pv.z);if(s>4){pv.x*=4/s;pv.z*=4/s}}
+  const p=pl.position;p.x+=pv.x*dt;p.z+=pv.z*dt;const mx=S.door?79:13;if(p.x<1||p.x>mx){p.x=Math.max(1,Math.min(mx,p.x));pv.x=0}if(p.z<-3.6||p.z>3.8){p.z=Math.max(-3.6,Math.min(3.8,p.z));pv.z=0}
+  const ty=gr?0:.9+Math.sin(T*1.5)*.25;p.y+=(ty-p.y)*Math.min(1,dt*(gr?10:2));pl.rotation.x=gr?0:Math.sin(T)*.15;
+  if(ix||iz)pl.rotation.y=Math.atan2(pv.x||ix,pv.z||iz)}
+ pack.visible=helm.visible=!!S.suit;door.position.y+=((S.door?9:3.5)-door.position.y)*dt*2;
+ // 카메라
+ if(ext){ea+=dt*.1;cam.position.set(Math.cos(ea)*95,30,Math.sin(ea)*95+6);cam.lookAt(0,0,0)}
+ else{pa2.copy(pl.position);pa2.y+=-1000;cam.position.x+=(pa2.x-cam.position.x)*Math.min(1,dt*5);cam.position.y=-1000+4;cam.position.z=11;cam.lookAt(cam.position.x,-1000+1.6,0)}
+ sun.intensity=ext?1.6:0;hemi.intensity=ext?.2:.5;ip.forEach(l=>l.intensity=ext?0:.9*(S.power>0?1:.15));
+ // HUD
+ BARS.forEach(b=>{const v=S[b[0]],el=$('b_'+b[0]);el.style.width=v+'%';const bad=b[0]=='stress'?v>70:v<22&&b[0]!='terra';el.style.background=bad?'#e0a040':'#aaa'});
+ $('mat').textContent=S.mat+(S.suit?'  🧑‍🚀 우주복':'')+(S.outside>0?'  (밖에서 작업 '+(S.outside|0)+')':'');$('clk').textContent='⏱ '+fmt(S.t);$('bg').textContent=S.grav?'중력 켜짐':'중력 꺼짐';
+ const n=near();$('pr').style.display=n?'block':'none';if(n)$('pr').innerHTML=`<b style="color:#ddd">E · ${n[2]}</b><br><span style="font-size:13px">${n[3]}${n.b>0?' — 작동 중 '+(n.b|0)+'초':''}</span>`;
+ $('obj').textContent='🎯 '+(!S.door?'컴퓨터에서 방문 열기':!S.solar?'태양전지 수리 (재료는 에어록 밖 잔해)':S.hull<70?'선체를 70% 이상 수리':!S.boost?'부스터 정비':!S.orb?(S.t<1500?'물·식량·산소를 지키며 화성 도착까지 '+fmt(1500-S.t):'조종실에서 감속 연소! 남은 '+fmt(1950-S.t)):'테라포밍 '+Math.min(5,S.tstep+1)+'/5 · 조종실')}
+const clk=new THREE.Clock();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.1),T=clk.elapsedTime;
+ [ie,mars,earth].forEach(p=>p.u.uTime.value=T);stars.material.uniforms.t.value=T;mars.m.rotation.y=T*.01;earth.m.rotation.y=T*.02;stars.position.copy(cam.position);
+ if(mode=='intro')intro(dt,T);else if(mode=='play')play(dt,T);else if(mode=='title'||mode=='dead'||mode=='win'){}
+ if(mode=='title'){ie.visible=true;ie.position.set(10,-3,-70);ie.m.rotation.y=T*.03;ship.visible=IN.visible=false;mars.visible=earth.visible=false;cam.position.set(0,0,0);cam.rotation.set(0,0,0)}
+ if(mode=='dead'||mode=='win'){mars.visible=mode=='win';if(mode=='win'){mars.u.uT.value=1;mars.position.set(0,0,-230);cam.position.set(0,0,0);cam.rotation.set(0,0,0)}}
+ if(shake>0){cam.position.x+=(rnd()-.5)*shake;cam.position.y+=(rnd()-.5)*shake;cam.rotation.z=(rnd()-.5)*shake*.05;shake=Math.max(0,shake-dt*1.2)}
+ R.render(sc,cam)}
+loop();
+</script></body></html>
