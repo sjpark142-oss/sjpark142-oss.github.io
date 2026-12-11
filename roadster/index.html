@@ -2913,7 +2913,9 @@ addEventListener('pointerdown',()=>{initAudio()});
 
 /* ============================================================ online (Supabase Realtime / local tabs) */
 const SUPABASE_URL='https://ubrsonmxhaacxchggufp.supabase.co',SUPABASE_ANON_KEY='sb_publishable_RvHYh78RdlsoG2kwY4XwRg_ObT0Hcaw';   // ← 여기에 Supabase URL / anon key를 넣으면 기본값으로 쓰입니다
-const DEV_ID='psj_1128개발자';             // 이 아이디로 로그인한 계정만 개발자(코인 무한)
+const DEV_IDS=['psj_1128개발자','sylee23','ʂēɑϰ_선군'].map(x=>x.normalize('NFC'));   // 이 아이디들로 로그인한 계정만 개발자(코인 무한)
+const DEV_ID=DEV_IDS[0];
+const isDevId=id=>typeof id==='string'&&DEV_IDS.includes(id.normalize('NFC'));
 const AUTH_DOMAIN='carsim.app';                // 아이디 → 가짜 이메일(아이디@도메인) 변환용
 const SB_CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
 const net={on:false,id:Math.random().toString(36).slice(2,10),name:'',send:null,close:null,mode:'',remotes:new Map(),last:0,cnt:0,user:null};
@@ -2941,7 +2943,7 @@ const annQ=[];let annOpen=false;
 function showAnn(text,key){annQ.push([text,key]);if(!annOpen)nextAnn()}
 function nextAnn(){const it=annQ.shift();if(!it){annOpen=false;$('ann').style.display='none';return}annOpen=true;$('ann_t').textContent=it[0];$('ann').style.display='flex';$('ann').dataset.key=it[1]}
 function annDone(){const k=$('ann').dataset.key;if(k)lsSet('ts_ann_'+k.split(':')[0],k);nextAnn()}
-function isDevRemote(id){const r=net.remotes.get(id);return !!r&&r.name===DEV_ID}
+function isDevRemote(id){const r=net.remotes.get(id);return !!r&&isDevId(r.name)}
 function onGift(pl){
  if(!pl||(pl.to!=='*'&&pl.to!==net.id)||!isDevRemote(pl.f))return;
  const amt=Math.max(-1000000,Math.min(1000000,Math.floor(+pl.amt||0)));if(!amt)return;
@@ -2967,7 +2969,7 @@ function devPvp(){const off=$('d_pvp').checked;try{localStorage.setItem('ts_pvpo
  if(off)pvpTimer=setInterval(()=>{if(net.on&&net.send)net.send('p',{f:net.id,off:true})},8000);
  feed(off?'🕊 PvP 전체 끄기 (내가 접속해 있는 동안 유지)':'⚔ PvP 전체 켜기')}
 function devRefresh(){const sel=$('d_to'),cur=sel.value;sel.innerHTML='<option value="*">전체</option>';for(const [id,r] of net.remotes){const o=document.createElement('option');o.value=id;o.textContent=r.name;sel.appendChild(o)}if([...sel.options].some(o=>o.value===cur))sel.value=cur}
-function devSql(){const m=emailOf(DEV_ID);return "create table if not exists public.announcements(\n id bigint generated always as identity primary key,\n text text not null,\n created_at timestamptz default now());\nalter table public.announcements enable row level security;\ncreate policy \"read all\" on public.announcements for select using (true);\ncreate policy \"dev insert\" on public.announcements for insert to authenticated\n with check ((auth.jwt()->>'email')='"+m+"');"}
+function devSql(){const m=DEV_IDS.map(emailOf).join("','");return "create table if not exists public.announcements(\n id bigint generated always as identity primary key,\n text text not null,\n created_at timestamptz default now());\nalter table public.announcements enable row level security;\ncreate policy \"read all\" on public.announcements for select using (true);\ncreate policy \"dev insert\" on public.announcements for insert to authenticated\n with check ((auth.jwt()->>'email') in ('"+m+"'));"}
 async function postAnn(){
  const t=cleanTxt2($('d_ann').value.trim());if(!t){setNetMsg('공지 내용을 입력하세요');return}
  if(net.on&&net.send)net.send('n',{f:net.id,id:Date.now(),t});
@@ -3037,7 +3039,7 @@ async function authDo(kind){
   const r=kind==='up'?await c.auth.signUp({email,password:pw,options:{data:{name:id}}}):await c.auth.signInWithPassword({email,password:pw});
   if(r.error)throw r.error;
   if(!r.data.session){setNetMsg('가입 완료. 바로 로그인되지 않으면 Supabase에서 Confirm email을 꺼 주세요');return}
-  net.user=id;if(id===DEV_ID){GAME.dev=true;$('devp').style.display='';feed('🛠 개발자 계정 로그인 — 코인 무한')}else{GAME.dev=false;$('devp').style.display='none'}$('n_name').value=id;$('n_name').readOnly=true;setNetMsg('로그인됨: '+id);lsSet('cs_id',id);
+  net.user=id;if(isDevId(id)){GAME.dev=true;$('devp').style.display='';feed('🛠 개발자 계정 로그인 — 코인 무한')}else{GAME.dev=false;$('devp').style.display='none'}$('n_name').value=id;$('n_name').readOnly=true;setNetMsg('로그인됨: '+id);lsSet('cs_id',id);
  }catch(e){setNetMsg('오류: '+(e.message||e))}
 }
 function connectLocal(room){const bc=new BroadcastChannel('carsim:'+room);bc.onmessage=e=>{if(e.data)dispatch(e.data.ev,e.data.pl)};net.send=(ev,pl)=>bc.postMessage({ev,pl});net.close=()=>bc.close();net.mode='local'}
@@ -3067,7 +3069,7 @@ async function netConnect(){
  if(net.on){netDisconnect();return}
  const room=($('n_room').value.trim()||'city').slice(0,30);
  net.name=cleanTxt($('n_name').value.trim()||('손님'+Math.floor(Math.random()*900+100))).slice(0,12);
- if(net.name===DEV_ID&&net.user!==DEV_ID)net.name='손님'+Math.floor(Math.random()*900+100);$('n_name').value=net.name;
+ if(isDevId(net.name)&&!(net.user&&net.user.normalize('NFC')===net.name.normalize('NFC')))net.name='손님'+Math.floor(Math.random()*900+100);$('n_name').value=net.name;
  lsSet('cs_name',net.name);lsSet('cs_room',room);lsSet('cs_url',$('n_url').value.trim());lsSet('cs_key',$('n_key').value.trim());
  try{
   setNetMsg('접속 중…');
