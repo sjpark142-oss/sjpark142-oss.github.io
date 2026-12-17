@@ -221,7 +221,8 @@ onkeydown=e=>{
  }
  if(c==='Space'&&P.ground)jump(6);
  if(c==='KeyQ'&&P.ground&&P.q<=0){jump(6*Math.sqrt(1.5));P.q=10}
- if(c==='KeyX'&&P.x<=0&&P.hp<100){P.hp=Math.min(100,P.hp+25);P.x=10;say('체력 +25')}
+ // 체력 회복 쿨타임 20배 느리게 (10초 -> 200초)
+ if(c==='KeyX'&&P.x<=0&&P.hp<100){P.hp=Math.min(100,P.hp+25);P.x=200;say('체력 +25')}
  if(c==='KeyE'){if(P.glide){P.glide=false}else if(!P.ground&&P.e<=0){P.glide=true;P.e=10}}
  if(c==='KeyR')reload();
  if(c==='Digit1')P.weapon=1;
@@ -266,10 +267,11 @@ function attack(){
  if(hit){
   if(hit.isObject3D){P.score++;moveTarget(hit);say('명중!')}
   else{
-   const dmg=melee?50:head?100:80;
+   // 헤드샷 -100, 나머지 -80 고정
+   const dmg=head?100:80;
    send('hit',{to:hit,dmg,by:myId});
    const o=others[hit];
-   if(o){o.hp=Math.max(0,(o.hp??100)-dmg);say((head?'헤드샷 ':'명중 ')+dmg+(o.hp<=0?' (처치!)':''))}
+   if(o){o.hp=Math.max(0,(o.hp??100)-dmg);say((head?'헤드샷 -100':'명중 -80')+(o.hp<=0?' (처치!)':''))}
   }
  }
  if(!melee){
