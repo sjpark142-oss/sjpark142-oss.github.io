@@ -6,8 +6,11 @@ body{margin:0;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;backgr
 h1{margin:0;font-size:44px;color:#ffd34d}
 button,input{font:inherit;padding:8px 14px;border-radius:6px;border:0}
 button{background:#ffd34d;cursor:pointer}
-#hud,#msg,#cross,#scope{position:fixed;pointer-events:none}
-#hud{left:16px;bottom:14px;font-size:18px;text-shadow:0 1px 3px #000;white-space:pre}
+#hud,#msg,#cross,#scope,#hpwrap{position:fixed;pointer-events:none}
+#hud{left:16px;bottom:14px;font-size:16px;text-shadow:0 1px 3px #000;white-space:pre}
+#hpwrap{left:50%;bottom:24px;transform:translateX(-50%);width:260px;height:22px;background:#000a;border:2px solid #fff8;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px #0008}
+#hpbar{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#2ecc71,#27ae60);transition:width .15s,background .15s}
+#hptxt{position:relative;font-size:13px;font-weight:700;text-shadow:0 1px 2px #000;z-index:1}
 #msg{top:18%;width:100%;text-align:center;font-size:24px;text-shadow:0 1px 3px #000}
 #cross{left:50%;top:50%;transform:translate(-50%,-50%);font-size:24px}
 /* 조준경이 흔들릴 때 가장자리가 비어 보이지 않게 inset을 넉넉히 잡음 */
@@ -17,7 +20,9 @@ button{background:#ffd34d;cursor:pointer}
 #scope i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:red;z-index:1}
 #vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 22vmin #1a0d0599}
 </style></head><body>
-<div id="vig"></div><div id="scope"><i></i></div><div id="cross">+</div><div id="hud"></div><div id="msg"></div>
+<div id="vig"></div><div id="scope"><i></i></div><div id="cross">+</div>
+<div id="hpwrap"><div id="hpbar"></div><span id="hptxt">HP 100 / 100</span></div>
+<div id="hud"></div><div id="msg"></div>
 <div id="menu">
 <h1>참치캔 스나이퍼</h1>
 <div id="set">
@@ -110,12 +115,32 @@ beam.position.set(36,14,-20);beam.rotation.z=-1;S.add(beam);
 const dp=[];for(let i=0;i<600;i++)dp.push(rnd()*110-55,rnd()*25,rnd()*110-55);
 const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(dp,3)),new THREE.PointsMaterial({color:0xfff0c8,size:.06,transparent:true,opacity:.6}));S.add(dust);
 
-// 캔 크기 캐릭터
+// 개선된 미니 스나이퍼 캐릭터 + 머리 위 체력바
 function figure(color){
- const g=new THREE.Group(),m=c=>mat(c);
- const b=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.6,16),m(color));b.position.y=.3;
- const h=new THREE.Mesh(new THREE.SphereGeometry(.22,12,10),m(0xf1c7a0));h.position.y=.82;
- g.add(b,h);S.add(g);return g;
+ const g=new THREE.Group(),m=(c,r=.6,mt=0)=>mat(c,null,r,mt);
+ // 다리 (걸을 때 애니메이션용)
+ const legGeo=new THREE.BoxGeometry(.14,.28,.16);
+ const legL=new THREE.Mesh(legGeo,m(0x2a2f36));legL.position.set(-.11,.14,0);
+ const legR=new THREE.Mesh(legGeo,m(0x2a2f36));legR.position.set(.11,.14,0);
+ // 몸통 & 조끼
+ const body=new THREE.Mesh(new THREE.BoxGeometry(.44,.38,.26),m(color));body.position.set(0,.46,0);
+ const vest=new THREE.Mesh(new THREE.BoxGeometry(.46,.22,.28),m(0x22262b,.7,.1));vest.position.set(0,.46,0);
+ // 배낭
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(.28,.26,.14),m(0x4a5538));pack.position.set(0,.48,.18);
+ // 머리 & 헬멧 & 바이저
+ const head=new THREE.Mesh(new THREE.BoxGeometry(.28,.26,.28),m(0xf1c7a0));head.position.set(0,.78,0);
+ const helm=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.32),m(0x3a4632,.5,.2));helm.position.set(0,.88,0);
+ const visor=new THREE.Mesh(new THREE.BoxGeometry(.24,.07,.06),m(0x182026,.2,.8));visor.position.set(0,.8,-.15);
+ // 팔 & 들고 있는 스나이퍼 라이플
+ const armR=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.34),m(color));armR.position.set(.26,.5,-.14);
+ const armL=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.28),m(color));armL.position.set(-.22,.5,-.1);armL.rotation.y=-.5;
+ const rifle=new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.75),m(0x1e2226,.35,.7));rifle.position.set(.26,.52,-.42);
+ // 머리 위 체력바 (배경 + 빨간 바)
+ const hpBg=new THREE.Mesh(new THREE.PlaneGeometry(.7,.09),new THREE.MeshBasicMaterial({color:0x000000,side:2}));hpBg.position.set(0,1.12,0);
+ const hpFg=new THREE.Mesh(new THREE.PlaneGeometry(.66,.05),new THREE.MeshBasicMaterial({color:0xff4757,side:2}));hpFg.position.set(0,1.12,.01);
+ g.add(legL,legR,body,vest,pack,head,helm,visor,armR,armL,rifle,hpBg,hpFg);
+ g.userData={legL,legR,hpBg,hpFg};
+ S.add(g);return g;
 }
 // 총, 단검
 const gun=new THREE.Group(),knife=new THREE.Group(),bolt=new THREE.Group(),wing=new THREE.Group();cam.add(gun,knife,wing);gun.add(bolt);
@@ -132,7 +157,6 @@ for(const a of[-1,1])part(wing,.9,.01,.3,0xf5f1e6,a*.45,.42,-.8).rotation.z=a*.1
 const fx=[];
 function spark(p,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:c}));m.position.copy(p);S.add(m);fx.push({m,v:new V().randomDirection().multiplyScalar(2+Math.random()*4),life:.45})}}
 let kick=0,shake=0,drop=0,swx=0,swy=0,bob=0,dip=0,roll=0,air=0;
-// 조준경 자체의 반동 이탈 (발사할 때마다 밀리고 기울어짐)
 let scX=0,scY=0,scRot=0;
 const P={pos:new V(0,0,20),v:new V(),yaw:0,pitch:0,h:1,hp:100,ground:true,slide:false,glide:false,ammo:5,reload:0,cool:0,q:0,x:0,e:0,weapon:1,kills:0,deaths:0,score:0};
 const keys={},others={},targets=[],myId=Math.random().toString(36).slice(2,8);
@@ -164,10 +188,15 @@ $('online').onclick=()=>{
  try{
   channel=supabase.createClient(url,key).channel('sniper-'+$('room').value.trim());
   channel.on('broadcast',{event:'p'},({payload:d})=>{
-   const o=others[d.id]||(others[d.id]={g:figure(0xb03a2e)});
-   Object.assign(o,d,{seen:t});if(!o.to){o.g.position.set(d.x,d.y,d.z);o.to=new V()}o.to.set(d.x,d.y,d.z);o.g.rotation.y=d.yaw;o.g.scale.y=d.h;
+   const o=others[d.id]||(others[d.id]={g:figure(0xb03a2e),hp:100});
+   Object.assign(o,d,{seen:t});
+   if(!o.to){o.g.position.set(d.x,d.y,d.z);o.to=new V()}
+   o.to.set(d.x,d.y,d.z);o.g.rotation.y=d.yaw;o.g.scale.y=d.h;
+   const ratio=Math.max(0,Math.min(1,(d.hp??100)/100));
+   o.g.userData.hpFg.scale.x=ratio;
+   o.g.userData.hpFg.position.x=-.33*(1-ratio);
   }).on('broadcast',{event:'hit'},({payload:d})=>{if(d.to===myId)hurt(d.dmg,d.by)})
-  .on('broadcast',{event:'die'},({payload:d})=>{if(d.by===myId){P.kills++;say('처치!')}})
+  .on('broadcast',{event:'die'},({payload:d})=>{if(d.by===myId){P.kills++;say('처치! +1')}})
   .subscribe(s=>{if(s==='SUBSCRIBED')say('온라인 접속 완료');if(s==='CHANNEL_ERROR')say('접속 실패: URL과 키를 확인하세요')});
   respawn();start('online');
  }catch(e){$('err').textContent='접속 실패: '+e.message}
@@ -176,7 +205,11 @@ $('resume').onclick=()=>R.domElement.requestPointerLock();
 document.addEventListener('pointerlockchange',()=>{$('menu').style.display=locked()?'none':'flex';if(!locked()){scoped=false;for(const k in keys)keys[k]=false}});
 
 function respawn(){P.hp=100;P.ammo=5;P.reload=0;P.v.set(0,0,0);P.slide=P.glide=false;P.h=1;drop=0;scX=scY=scRot=0;P.pos.set(Math.random()*90-45,20,Math.random()*90-45)}
-function hurt(d,by){P.hp-=d;say('-'+d);if(P.hp<=0){P.deaths++;send('die',{id:myId,by});respawn();say('쓰러졌습니다. 다시 투입!')}}
+function hurt(d,by){
+ P.hp=Math.max(0,P.hp-d);
+ say('-'+d);
+ if(P.hp<=0){P.deaths++;send('die',{id:myId,by});respawn();say('쓰러졌습니다. 다시 투입!')}
+}
 
 onkeydown=e=>{
  if(!locked())return;e.preventDefault();keys[e.code]=true;if(e.repeat)return;
@@ -197,7 +230,6 @@ onkeydown=e=>{
 onkeyup=e=>keys[e.code]=false;
 function jump(v){
  P.v.y=v;P.ground=false;
- // 슬라이드 점프 버그: 누를 때마다 속도가 붙고, 공중에서는 마찰 코드가 돌지 않는다
  if(P.slide){const sp=Math.hypot(P.v.x,P.v.z);if(sp>.1){const n=Math.min(sp+2,28);P.v.x*=n/sp;P.v.z*=n/sp}}
 }
 function reload(){if(P.weapon===1&&P.ammo<5&&P.reload<=0)P.reload=2}
@@ -217,31 +249,35 @@ function attack(){
  if(melee){P.cool=.6;swing=.25}
  else{
   P.ammo--;P.cool=scoped?1.2:.45;
-  if(!scoped)dir.add(new V().randomDirection().multiplyScalar(.035)).normalize();
+  if(!scoped)dir.add(new V().randomDirection().multiplyScalar(.03)).normalize();
  }
  const ray=new THREE.Ray(from,dir),p=new V();
- let best=melee?2:150,hit=null,head=false;
+ let best=melee?2.5:150,hit=null,head=false;
  for(const b of boxes)if(ray.intersectBox(b,p))best=Math.min(best,from.distanceTo(p));
  const test=(c,r,obj,isHead)=>{const d=c.clone().sub(from).dot(dir);if(d>0&&d<best&&ray.distanceToPoint(c)<r){best=d;hit=obj;head=isHead}};
- const assist=melee?.4:scoped?.12:0;
- for(const id in others){const o=others[id],base=o.g.position;
-  test(base.clone().add(new V(0,.82*o.h,0)),.22+assist,id,true);
-  test(base.clone().add(new V(0,.35*o.h,0)),.38+assist,id,false);
+ const assist=melee?.55:scoped?.2:.12;
+ for(const id in others){
+  const o=others[id],base=o.g.position;
+  test(base.clone().add(new V(0,.8*o.h,0)),.26+assist,id,true);
+  test(base.clone().add(new V(0,.42*o.h,0)),.4+assist,id,false);
  }
  for(const g of targets)test(g.position,.7+assist,g,false);
- if(best<150&&!(melee&&!hit&&best===2))spark(from.clone().addScaledVector(dir,best),hit?0xff4433:0xe8d3a8,hit?14:7);
+ if(best<150&&!(melee&&!hit&&best===2.5))spark(from.clone().addScaledVector(dir,best),hit?0xff4433:0xe8d3a8,hit?14:7);
  if(hit){
   if(hit.isObject3D){P.score++;moveTarget(hit);say('명중!')}
-  else{const dmg=melee?30:head?100:80;send('hit',{to:hit,dmg,by:myId});say((head?'헤드샷 ':'명중 ')+dmg)}
+  else{
+   const dmg=melee?50:head?100:80;
+   send('hit',{to:hit,dmg,by:myId});
+   const o=others[hit];
+   if(o){o.hp=Math.max(0,(o.hp??100)-dmg);say((head?'헤드샷 ':'명중 ')+dmg+(o.hp<=0?' (처치!)':''))}
+  }
  }
  if(!melee){
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.clone().addScaledVector(dir,1),from.clone().addScaledVector(dir,best)]),new THREE.LineBasicMaterial({color:0xffee88}));
   S.add(line);setTimeout(()=>{S.remove(line);line.geometry.dispose()},60);
-  // 1) 실제 조준 방향(P.pitch, P.yaw) 이탈
   const recoil=scoped?.55:1;
   P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+(.025+Math.random()*.02)*recoil));
   P.yaw+=(Math.random()-.5)*.045*recoil;
-  // 2) 조준경(원+십자선+빨간 점) 자체도 튕기며 기울어짐
   scX=(Math.random()-.5)*110;
   scY=-45-Math.random()*55;
   scRot=(Math.random()-.5)*10;
@@ -267,7 +303,6 @@ function update(dt){
  const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),s=Math.sin(P.yaw),c=Math.cos(P.yaw);
  const wish=new V(-s*f+c*r,0,-c*f-s*r).normalize().multiplyScalar(6);
  if(P.slide){
-  // 마찰은 땅에 붙어 있을 때만 적용
   if(P.ground){const k=Math.exp(-.9*dt);P.v.x*=k;P.v.z*=k;if(Math.hypot(P.v.x,P.v.z)<2)P.slide=false}
  }else{
   const k=Math.min(1,dt*(P.ground?12:(f||r)?2:0));
@@ -275,7 +310,6 @@ function update(dt){
  }
  P.v.y-=20*dt;
  if(P.glide)P.v.y=Math.max(P.v.y,-1.5);
- // 일어설 공간이 있을 때만 키를 키운다
  const h=P.slide?.5:1,old=P.h;P.h=h;
  if(h>old&&boxes.some(b=>overlap(body(),b)))P.h=old;
  move('x',P.v.x*dt);move('z',P.v.z*dt);
@@ -289,7 +323,7 @@ function loop(now){
  if(mode&&(locked()||mode==='online'))update(dt);
  const speed=Math.hypot(P.v.x,P.v.z),ease=r=>1-Math.exp(-r*dt);
  const zoomed=scoped&&P.weapon===1&&P.reload<=0;
- const sway=(zoomed?.0012:.0036)*(P.weapon===1?1:0); // 무조준은 3배 흔들림
+ const sway=(zoomed?.0012:.0036)*(P.weapon===1?1:0);
  kick*=Math.exp(-7*dt);shake*=Math.exp(-6*dt);
  scX*=Math.exp(-4.5*dt);scY*=Math.exp(-4.5*dt);scRot*=Math.exp(-4.5*dt);
  if(P.ground&&!P.slide)bob+=speed*dt*1.9;
@@ -304,7 +338,6 @@ function loop(now){
  const fov=zoomed?75/zoom:75+Math.max(0,speed-6)*1.4;
  cam.fov+=(fov-cam.fov)*ease(18);cam.updateProjectionMatrix();
  const sc=$('scope');sc.style.display=zoomed?'block':'none';$('cross').hidden=zoomed;
- // 조준경 자체의 위치 + 기울기 흔들림 적용
  sc.style.transform=`translate(${scX+j()*600}px,${scY+j()*240}px) rotate(${scRot+j()*35}deg)`;
  swing=Math.max(0,swing-dt);
  gun.visible=P.weapon===1&&!zoomed;knife.visible=P.weapon===2;wing.visible=P.glide;
@@ -317,15 +350,24 @@ function loop(now){
  knife.position.set(-sw*.3+gun.position.x,gun.position.y+sw*.05,-sw*.2);knife.rotation.set(0,sw*.9,sw*.8);
  for(let i=fx.length;i--;){const p=fx[i];p.life-=dt;p.v.y-=12*dt;p.m.position.addScaledVector(p.v,dt);if(p.life<=0){S.remove(p.m);fx.splice(i,1)}}
  beamT.value=t;dust.position.y=Math.sin(t*.3)*.5;dust.rotation.y=t*.005;
- for(const id in others){const o=others[id];o.g.position.lerp(o.to,ease(14));o.g.children[0].rotation.z=Math.sin(t*14)*.12*Math.min(1,o.g.position.distanceTo(o.to)*3)}
+ for(const id in others){
+  const o=others[id],mv=Math.min(1,o.g.position.distanceTo(o.to)*4);
+  o.g.position.lerp(o.to,ease(14));
+  const u=o.g.userData,sw=Math.sin(t*14)*.55*mv;
+  u.legL.rotation.x=sw;u.legR.rotation.x=-sw;
+  u.hpBg.lookAt(cam.position);u.hpFg.lookAt(cam.position);
+ }
  for(const id in others)if(t-others[id].seen>3){S.remove(others[id].g);delete others[id]}
- if(channel&&(sendT-=dt)<=0){sendT=.08;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h})}
+ if(channel&&(sendT-=dt)<=0){sendT=.08;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h,hp:P.hp})}
+ // 화면 하단 중앙 체력바 갱신
+ const hpVal=Math.max(0,Math.round(P.hp));
+ $('hpbar').style.width=hpVal+'%';
+ $('hpbar').style.background=hpVal>50?'linear-gradient(90deg,#2ecc71,#27ae60)':hpVal>25?'linear-gradient(90deg,#f1c40f,#e67e22)':'linear-gradient(90deg,#e74c3c,#c0392b)';
+ $('hptxt').textContent=`HP ${hpVal} / 100`;
  const cd=v=>v>0?Math.ceil(v)+'초':'준비';
- $('hud').textContent=`체력 ${Math.max(0,P.hp)}   ${P.weapon===2?'단검':P.reload>0?'재장전 중…':'탄 '+P.ammo+'/5'}   속도 ${Math.hypot(P.v.x,P.v.z).toFixed(1)}\nQ ${cd(P.q)}   X ${cd(P.x)}   E ${P.glide?'활공 중':cd(P.e)}\n${mode==='online'?`처치 ${P.kills}  사망 ${P.deaths}  접속 ${Object.keys(others).length+1}명`:'과녁 '+P.score}`;
+ $('hud').textContent=`${P.weapon===2?'단검':P.reload>0?'재장전 중…':'탄 '+P.ammo+'/5'}   속도 ${Math.hypot(P.v.x,P.v.z).toFixed(1)}\nQ ${cd(P.q)}   X ${cd(P.x)}   E ${P.glide?'활공 중':cd(P.e)}\n${mode==='online'?`처치 ${P.kills}  사망 ${P.deaths}  접속 ${Object.keys(others).length+1}명`:'과녁 '+P.score}`;
  if((msgT-=dt)<=0)$('msg').textContent='';
  R.render(S,cam);
 }
-// setInterval 대신 RAF: 온라인 중 탭을 숨기면 위치 전송이 멈춤
 requestAnimationFrame(loop);
 </script></body></html>
-```[cite: 1]
