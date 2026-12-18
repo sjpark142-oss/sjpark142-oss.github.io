@@ -19,8 +19,10 @@ button{background:#ffd34d;cursor:pointer}
 #scope:after{left:calc(50% - 38vmin);top:50%;width:76vmin;height:1px}
 #scope i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:red;z-index:1}
 #vig{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 22vmin #1a0d0599}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,transparent 40%,#d00c 100%)}
+#hm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;pointer-events:none;opacity:0;text-shadow:0 0 6px #000;z-index:2}
 </style></head><body>
-<div id="vig"></div><div id="scope"><i></i></div><div id="cross">+</div>
+<div id="hurt"></div><div id="hm">✕</div><div id="vig"></div><div id="scope"><i></i></div><div id="cross">+</div>
 <div id="hpwrap"><div id="hpbar"></div><span id="hptxt">HP 100 / 100</span></div>
 <div id="hud"></div><div id="msg"></div>
 <div id="menu">
@@ -31,13 +33,14 @@ button{background:#ffd34d;cursor:pointer}
 <button id="prac">연습 모드</button> <button id="online">온라인 접속</button>
 </div>
 <div id="pause" hidden><button id="resume">계속하기</button> <button onclick="location.reload()">나가기</button></div>
-<p>WASD 이동 · Space 점프 · C 슬라이딩 · 우클릭 꾹 누르면 조준 · 좌클릭 발사<br>R 재장전 · 1 스나이퍼 · 2 단검 · Q 높이뛰기 · X 회복 · E 글라이더(공중) · Esc 메뉴</p>
+<p>WASD 이동 · Space 점프 · C 슬라이딩 · 우클릭 꾹 누르면 조준 · 좌클릭 발사<br>Shift 숨 참기(조준경 흔들림 감소) · R 재장전 · 1 스나이퍼 · 2 단검 · Q 높이뛰기 · X 회복 · E 글라이더(공중) · Esc 메뉴</p>
 <p id="err"></p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),V=THREE.Vector3;
+const rndDir=()=>{const u=Math.random()*2-1,a=Math.random()*6.2832,r=Math.sqrt(1-u*u);return new THREE.Vector3(r*Math.cos(a),u,r*Math.sin(a))};
 const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);document.body.prepend(R.domElement);
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,1.5));
@@ -106,6 +109,11 @@ box(5,0,55,30,8,7,0x4a2f1c,true,wood);box(5,8,56,24,14,1,0x111111);box(5,9,55.4,
 for(let i=0;i<22;i++){const x=rnd()*90-45,z=rnd()*90-45;cyl(x,0,z,1,.8,0xc9d1d6,true,.9);cyl(x,.15,z,1.03,.5,0x1f5fa8,false)}
 for(let i=0;i<30;i++){const w=1.2+rnd()*2;box(rnd()*100-50,0,rnd()*100-50,w,w*.8,w,new THREE.Color().setHSL(rnd(),.65,.55))}
 for(let i=0;i<8;i++){const m=cyl(rnd()*80-40,0,rnd()*80-40,.3,9,0xf2b632,false);m.position.y=.3;m.rotation.set(Math.PI/2,0,rnd()*6)}
+// 구조물로 올라가는 계단
+function stairs(x,edge,dz,n,h,tread,w){for(let i=0;i<n;i++)box(x,0,edge+dz*(n-i-.5)*tread,w,h*(i+1),tread,i%2?0xe6d2b0:0xcdb28a,true,wood)}
+stairs(-25,-12,1,20,.7,2,4);stairs(30,20,-1,20,.7,2,4);   // 두 탁자
+stairs(-35,15,-1,9,6/9,2,4);stairs(30,-29,1,6,4/6,2,4);   // 침대, 소파
+stairs(5,51.5,-1,12,8/12,2,4);                            // TV장
 // 창문 빛줄기 셰이더 + 먼지
 const beamT={value:0};
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(11,19,62,32,1,true),new THREE.ShaderMaterial({uniforms:{t:beamT},transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,
@@ -118,24 +126,18 @@ const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',n
 // 개선된 미니 스나이퍼 캐릭터 + 머리 위 체력바
 function figure(color){
  const g=new THREE.Group(),m=(c,r=.6,mt=0)=>mat(c,null,r,mt);
- // 다리 (걸을 때 애니메이션용)
  const legGeo=new THREE.BoxGeometry(.14,.28,.16);
  const legL=new THREE.Mesh(legGeo,m(0x2a2f36));legL.position.set(-.11,.14,0);
  const legR=new THREE.Mesh(legGeo,m(0x2a2f36));legR.position.set(.11,.14,0);
- // 몸통 & 조끼
  const body=new THREE.Mesh(new THREE.BoxGeometry(.44,.38,.26),m(color));body.position.set(0,.46,0);
  const vest=new THREE.Mesh(new THREE.BoxGeometry(.46,.22,.28),m(0x22262b,.7,.1));vest.position.set(0,.46,0);
- // 배낭
  const pack=new THREE.Mesh(new THREE.BoxGeometry(.28,.26,.14),m(0x4a5538));pack.position.set(0,.48,.18);
- // 머리 & 헬멧 & 바이저
  const head=new THREE.Mesh(new THREE.BoxGeometry(.28,.26,.28),m(0xf1c7a0));head.position.set(0,.78,0);
  const helm=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.32),m(0x3a4632,.5,.2));helm.position.set(0,.88,0);
  const visor=new THREE.Mesh(new THREE.BoxGeometry(.24,.07,.06),m(0x182026,.2,.8));visor.position.set(0,.8,-.15);
- // 팔 & 들고 있는 스나이퍼 라이플
  const armR=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.34),m(color));armR.position.set(.26,.5,-.14);
  const armL=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,.28),m(color));armL.position.set(-.22,.5,-.1);armL.rotation.y=-.5;
  const rifle=new THREE.Mesh(new THREE.BoxGeometry(.05,.07,.75),m(0x1e2226,.35,.7));rifle.position.set(.26,.52,-.42);
- // 머리 위 체력바 (배경 + 빨간 바)
  const hpBg=new THREE.Mesh(new THREE.PlaneGeometry(.7,.09),new THREE.MeshBasicMaterial({color:0x000000,side:2}));hpBg.position.set(0,1.12,0);
  const hpFg=new THREE.Mesh(new THREE.PlaneGeometry(.66,.05),new THREE.MeshBasicMaterial({color:0xff4757,side:2}));hpFg.position.set(0,1.12,.01);
  g.add(legL,legR,body,vest,pack,head,helm,visor,armR,armL,rifle,hpBg,hpFg);
@@ -155,20 +157,57 @@ const flash=new THREE.Mesh(new THREE.OctahedronGeometry(.07),new THREE.MeshBasic
 part(knife,.012,.07,.34,0xe6ebef,.22,-.18,-.56,.9);part(knife,.06,.09,.03,0x8a6d2f,.22,-.18,-.38,.7);part(knife,.045,.06,.15,0x222222,.22,-.19,-.29);part(knife,.08,.07,.09,0xf1c7a0,.23,-.2,-.28);
 for(const a of[-1,1])part(wing,.9,.01,.3,0xf5f1e6,a*.45,.42,-.8).rotation.z=a*.18;
 const fx=[];
-function spark(p,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:c}));m.position.copy(p);S.add(m);fx.push({m,v:new V().randomDirection().multiplyScalar(2+Math.random()*4),life:.45})}}
+function spark(p,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:c}));m.position.copy(p);S.add(m);fx.push({m,v:rndDir().multiplyScalar(2+Math.random()*4),life:.45})}}
 let kick=0,shake=0,drop=0,swx=0,swy=0,bob=0,dip=0,roll=0,air=0;
 let scX=0,scY=0,scRot=0;
 const P={pos:new V(0,0,20),v:new V(),yaw:0,pitch:0,h:1,hp:100,ground:true,slide:false,glide:false,ammo:5,reload:0,cool:0,q:0,x:0,e:0,weapon:1,kills:0,deaths:0,score:0};
 const keys={},others={},targets=[],myId=Math.random().toString(36).slice(2,8);
 let mode=null,channel=null,scoped=false,zoom=4,swing=0,sendT=0,t=0,msgT=0;
+onerror=m=>{$('msg').textContent='오류: '+m;msgT=6};
+let cyS=0,AC,hurtA=0,hmA=0,br=4,winded=0,wave=0,waveT=1.5,botN=0;
 const locked=()=>document.pointerLockElement===R.domElement;
 const say=s=>{$('msg').textContent=s;msgT=2};
 const send=(event,payload)=>channel&&channel.send({type:'broadcast',event,payload});
+// ---- 효과음 (WebAudio 합성) ----
+const tone=(f,d,w='sine',v=.2,f2=f)=>{if(!AC)return;const n=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start();o.stop(n+d)};
+const nz=(d,v=.3,lp=2000)=>{if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();f.frequency.value=lp;g.gain.value=v;s.buffer=b;s.connect(f).connect(g).connect(AC.destination);s.start()};
+const hitMark=head=>{hmA=1;$('hm').style.color=head?'#ff3b3b':'#fff';tone(head?2200:1500,.09,'square',.12,head?1500:1100)};
+// 조준 중인 저격수의 렌즈 반짝임
+const glintTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.15,'rgba(255,240,190,.9)');r.addColorStop(.4,'rgba(255,220,140,.25)');r.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=r;g.fillRect(0,0,128,128);g.fillStyle='rgba(255,245,210,.8)';g.fillRect(62,4,4,120);g.fillRect(4,62,120,4);return new THREE.CanvasTexture(c)})();
+// ---- 연습 모드: 적 봇 웨이브 ----
+const laser=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V(),new V()]),new THREE.LineBasicMaterial({color:0xff2222}));laser.frustumCulled=false;laser.visible=false;S.add(laser);
+const blocked=(x,z)=>boxes.some(b=>b.max.y>1&&b.min.y<1&&x>b.min.x-.6&&x<b.max.x+.6&&z>b.min.z-.6&&z<b.max.z+.6);
+function spawnBot(){
+ let x,z;do{x=Math.random()*100-50;z=Math.random()*100-50}while(blocked(x,z)||Math.hypot(x-P.pos.x,z-P.pos.z)<25);
+ const g=figure(0x3a6ea5);g.position.set(x,0,z);
+ others['bot'+botN++]={g,bot:true,hp:100,to:g.position.clone(),seen:1e9,h:1,tx:x,tz:z,aim:0,cd:2+Math.random()*2};
+}
+function killBot(id){S.remove(others[id].g);delete others[id];P.score++;say('적 처치! +1');tone(500,.3,'triangle',.2,150)}
+function botAI(dt){
+ const bots=Object.keys(others).filter(k=>others[k].bot);
+ if(!bots.length&&(waveT-=dt)<=0){wave++;for(let i=0;i<Math.min(8,1+wave);i++)spawnBot();waveT=3;say('웨이브 '+wave+' 시작!')}
+ laser.visible=false;
+ for(const id of bots){const o=others[id],dx=o.tx-o.to.x,dz=o.tz-o.to.z,d=Math.hypot(dx,dz);
+  if(d<1){o.tx=Math.max(-54,Math.min(54,o.to.x+(Math.random()-.5)*40));o.tz=Math.max(-54,Math.min(54,o.to.z+(Math.random()-.5)*40))}
+  else{const nx=o.to.x+dx/d*3.5*dt,nz2=o.to.z+dz/d*3.5*dt;if(blocked(nx,nz2)){o.tx=o.to.x;o.tz=o.to.z}else{o.to.x=nx;o.to.z=nz2}}
+  const eye=new V(o.to.x,.85,o.to.z),dir=cam.position.clone().sub(eye),dist=dir.length();dir.normalize();
+  const ray=new THREE.Ray(eye,dir),tmp=new V();let vis=dist<75;
+  if(vis)for(const b of boxes){if(ray.intersectBox(b,tmp)&&eye.distanceTo(tmp)<dist){vis=false;break}}
+  if(vis){
+   o.g.rotation.y=Math.atan2(dir.x,dir.z);
+   if(o.aim>0){o.aim-=dt;const a=laser.geometry.attributes.position;a.setXYZ(0,eye.x,eye.y,eye.z);a.setXYZ(1,cam.position.x,cam.position.y-.2,cam.position.z);a.needsUpdate=true;laser.visible=true;
+    if(o.aim<=0){const sp=Math.hypot(P.v.x,P.v.z);nz(.25,.25,900);tone(300,.2,'square',.1,100);
+     if(Math.random()<(sp>9?.2:P.slide?.3:.55))hurt(15+Math.floor(wave*1.5),'bot');else say('빗나감!');
+     o.cd=2+Math.random()*2.5}}
+   else if((o.cd-=dt*(scoped?1.6:1))<=0)o.aim=.9;
+  }else{o.aim=0;o.cd=Math.max(o.cd,1)}
+ }
+}
 
 try{for(const k of['zoom','url','key'])$(k).value=localStorage.getItem('sn_'+k)||$(k).value}catch(e){}
 const showZoom=()=>$('zv').textContent=$('zoom').value+'배';$('zoom').oninput=showZoom;showZoom();
 
-function start(m){
+function start(m){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
  mode=m;zoom=+$('zoom').value;
  try{for(const k of['zoom','url','key'])localStorage.setItem('sn_'+k,$(k).value)}catch(e){}
  $('set').hidden=true;$('pause').hidden=false;R.domElement.requestPointerLock();
@@ -186,7 +225,7 @@ $('online').onclick=()=>{
  const url=$('url').value.trim(),key=$('key').value.trim();
  if(!url||!key||!window.supabase){$('err').textContent='Supabase URL과 anon key를 입력하고 인터넷 연결을 확인하세요.';return}
  try{
-  channel=supabase.createClient(url,key).channel('sniper-'+$('room').value.trim());
+  channel=supabase.createClient(url,key,{realtime:{params:{eventsPerSecond:60}}}).channel('sniper-'+$('room').value.trim(),{config:{broadcast:{self:false}}});
   channel.on('broadcast',{event:'p'},({payload:d})=>{
    const o=others[d.id]||(others[d.id]={g:figure(0xb03a2e),hp:100});
    Object.assign(o,d,{seen:t});
@@ -206,7 +245,7 @@ document.addEventListener('pointerlockchange',()=>{$('menu').style.display=locke
 
 function respawn(){P.hp=100;P.ammo=5;P.reload=0;P.v.set(0,0,0);P.slide=P.glide=false;P.h=1;drop=0;scX=scY=scRot=0;P.pos.set(Math.random()*90-45,20,Math.random()*90-45)}
 function hurt(d,by){
- P.hp=Math.max(0,P.hp-d);
+ P.hp=Math.max(0,P.hp-d);hurtA=1;shake=3;tone(180,.25,'sawtooth',.25,70);
  say('-'+d);
  if(P.hp<=0){P.deaths++;send('die',{id:myId,by});respawn();say('쓰러졌습니다. 다시 투입!')}
 }
@@ -220,7 +259,7 @@ onkeydown=e=>{
   else if(P.ground&&sp>2){P.slide=true;const n=Math.max(sp,10);P.v.x*=n/sp;P.v.z*=n/sp}
  }
  if(c==='Space'&&P.ground)jump(6);
- if(c==='KeyQ'&&P.ground&&P.q<=0){jump(6*Math.sqrt(1.5));P.q=10}
+ if(c==='KeyQ'&&P.ground&&P.q<=0){jump(6*Math.sqrt(1.5));P.q=0}
  // 체력 회복 쿨타임 20배 느리게 (10초 -> 200초)
  if(c==='KeyX'&&P.x<=0&&P.hp<100){P.hp=Math.min(100,P.hp+25);P.x=200;say('체력 +25')}
  if(c==='KeyE'){if(P.glide){P.glide=false}else if(!P.ground&&P.e<=0){P.glide=true;P.e=10}}
@@ -233,7 +272,7 @@ function jump(v){
  P.v.y=v;P.ground=false;
  if(P.slide){const sp=Math.hypot(P.v.x,P.v.z);if(sp>.1){const n=Math.min(sp+2,28);P.v.x*=n/sp;P.v.z*=n/sp}}
 }
-function reload(){if(P.weapon===1&&P.ammo<5&&P.reload<=0)P.reload=2}
+function reload(){if(P.weapon===1&&P.ammo<5&&P.reload<=0){P.reload=2;tone(700,.05,'square',.12);setTimeout(()=>tone(450,.06,'square',.12),1850)}}
 onmousemove=e=>{if(!locked())return;swx+=e.movementX;swy+=e.movementY;const k=.0022/(scoped?zoom*.7:1);P.yaw-=e.movementX*k;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-e.movementY*k))};
 onmouseup=e=>{if(e.button===2)scoped=false};
 oncontextmenu=e=>e.preventDefault();
@@ -250,7 +289,7 @@ function attack(){
  if(melee){P.cool=.6;swing=.25}
  else{
   P.ammo--;P.cool=scoped?1.2:.45;
-  if(!scoped)dir.add(new V().randomDirection().multiplyScalar(.03)).normalize();
+  if(!scoped)dir.add(rndDir().multiplyScalar(.03)).normalize();
  }
  const ray=new THREE.Ray(from,dir),p=new V();
  let best=melee?2.5:150,hit=null,head=false;
@@ -265,25 +304,31 @@ function attack(){
  for(const g of targets)test(g.position,.7+assist,g,false);
  if(best<150&&!(melee&&!hit&&best===2.5))spark(from.clone().addScaledVector(dir,best),hit?0xff4433:0xe8d3a8,hit?14:7);
  if(hit){
-  if(hit.isObject3D){P.score++;moveTarget(hit);say('명중!')}
+  if(hit.isObject3D){hitMark(false);P.score++;moveTarget(hit);say('명중!')}
   else{
    // 헤드샷 -100, 나머지 -80 고정
-   const dmg=head?100:80;
+   const dmg=melee?30:head?100:80;
    send('hit',{to:hit,dmg,by:myId});
    const o=others[hit];
-   if(o){o.hp=Math.max(0,(o.hp??100)-dmg);say((head?'헤드샷 -100':'명중 -80')+(o.hp<=0?' (처치!)':''))}
+   if(o){o.hp=Math.max(0,(o.hp??100)-dmg);hitMark(head);if(o.bot){const u=o.g.userData;if(u.hpFg)u.hpFg.scale.x=Math.max(.01,o.hp/100);if(o.hp<=0)killBot(hit)}say((melee?'단검 -30':head?'헤드샷 -100':'명중 -80')+(o.hp<=0?' (처치!)':''))}
   }
  }
  if(!melee){
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.clone().addScaledVector(dir,1),from.clone().addScaledVector(dir,best)]),new THREE.LineBasicMaterial({color:0xffee88}));
   S.add(line);setTimeout(()=>{S.remove(line);line.geometry.dispose()},60);
-  const recoil=scoped?.55:1;
-  P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+(.025+Math.random()*.02)*recoil));
-  P.yaw+=(Math.random()-.5)*.045*recoil;
-  scX=(Math.random()-.5)*110;
-  scY=-45-Math.random()*55;
-  scRot=(Math.random()-.5)*10;
-  kick=1;shake=1;flash.visible=true;flash.rotation.z=Math.random()*6;setTimeout(()=>flash.visible=false,60);
+  // 1) 실제 조준 방향이 확 이탈 (하늘/벽/상자/사람 어디든)
+  const recoil=scoped?0.9:1.2;
+  P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+(0.08+Math.random()*0.05)*recoil));
+  P.yaw+=(Math.random()-.5)*0.12*recoil;
+  // 2) 조준경(원+십자선) 자체가 크게 튕기고 기울어짐
+  const hitAny=hit||best<150;
+  const mul=head?1.7:hitAny?1.4:1.2;
+  scX=(Math.random()-.5)*220*mul;
+  scY=(-90-Math.random()*70)*mul;
+  scRot=(Math.random()-.5)*22*mul;
+  kick=2.2*mul;
+  shake=2.5*mul;
+  nz(.5,.5,1500);tone(120,.4,'sine',.5,40);flash.visible=true;flash.rotation.z=Math.random()*6;setTimeout(()=>flash.visible=false,60);
   if(!P.ammo)reload();
  }
 }
@@ -294,12 +339,15 @@ function move(axis,d){
  P.pos[axis]+=d;
  for(const b of boxes){
   if(!overlap(body(),b))continue;
+  if(axis!=='y'&&P.ground&&b.max.y-P.pos.y<=.82){const y0=P.pos.y;P.pos.y=b.max.y+.001;if(!boxes.some(c=>overlap(body(),c)))continue;P.pos.y=y0}
   const r=axis==='y'?0:.35,size=axis==='y'?P.h:.35;
   P.pos[axis]=d>0?b.min[axis]-size:b.max[axis]+r;
   if(axis==='y'){if(d<0)P.ground=true;P.v.y=0}else P.v[axis]=0;
  }
 }
 function update(dt){
+ if(keys.Space&&P.ground&&P.v.y<=0)jump(6); // 스페이스를 누르고 있으면 착지 즉시 재점프
+ if(mode==='practice')botAI(dt);
  P.cool-=dt;P.q-=dt;P.x-=dt;if(!P.glide)P.e-=dt;
  if(P.reload>0){P.reload-=dt;if(P.reload<=0)P.ammo=5}
  const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),r=(keys.KeyD?1:0)-(keys.KeyA?1:0),s=Math.sin(P.yaw),c=Math.cos(P.yaw);
@@ -325,18 +373,25 @@ function loop(now){
  if(mode&&(locked()||mode==='online'))update(dt);
  const speed=Math.hypot(P.v.x,P.v.z),ease=r=>1-Math.exp(-r*dt);
  const zoomed=scoped&&P.weapon===1&&P.reload<=0;
- const sway=(zoomed?.0012:.0036)*(P.weapon===1?1:0);
- kick*=Math.exp(-7*dt);shake*=Math.exp(-6*dt);
- scX*=Math.exp(-4.5*dt);scY*=Math.exp(-4.5*dt);scRot*=Math.exp(-4.5*dt);
+ let swA=P.weapon===1?(zoomed?.02/Math.sqrt(zoom):.0036):0;
+ swA*=1+speed*.25+(P.ground?0:1.5);
+ const hold=zoomed&&keys.ShiftLeft&&winded<=0&&br>0;
+ if(hold){br-=dt;if(br<=0){br=0;winded=2.5}}else br=Math.min(4,br+dt*(zoomed?.25:.8));
+ if(winded>0)winded-=dt;
+ swA*=hold?.1:winded>0?1.8:1;
+ const swP=(Math.sin(t*1.9)+Math.sin(t*3.7)*.4+Math.sin(t*7)*.08)*swA,swY=(Math.cos(t*1.3)+Math.cos(t*2.9)*.4)*swA;
+ kick*=Math.exp(-3.5*dt);shake*=Math.exp(-3.0*dt);
+ scX*=Math.exp(-2.2*dt);scY*=Math.exp(-2.2*dt);scRot*=Math.exp(-2.2*dt);
  if(P.ground&&!P.slide)bob+=speed*dt*1.9;
  if(!P.ground)air=Math.min(air,P.v.y);else{if(air<-3)dip=Math.min(.18,-air*.018);air=0}
  dip*=Math.exp(-8*dt);swx*=Math.exp(-9*dt);swy*=Math.exp(-9*dt);
  const walk=P.ground&&!P.slide?Math.min(1,speed/6):0;
  roll+=((P.slide?.09:(keys.KeyA?.02:0)-(keys.KeyD?.02:0))-roll)*ease(10);
  cam.userData.h=(cam.userData.h||1)+(P.h-(cam.userData.h||1))*ease(14);
- cam.position.set(P.pos.x,P.pos.y+cam.userData.h*.85-dip+Math.sin(bob*2)*.025*walk,P.pos.z);
+ cyS=Math.abs(P.pos.y-cyS)>1.2?P.pos.y:cyS+(P.pos.y-cyS)*ease(22);
+ cam.position.set(P.pos.x,cyS+cam.userData.h*.85-dip+Math.sin(bob*2)*.025*walk,P.pos.z);
  const j=()=>(Math.random()-.5)*shake*.045;
- cam.rotation.set(P.pitch+Math.sin(t*2.3)*sway+kick*.09+j(),P.yaw+Math.cos(t*1.7)*sway+j(),roll+j()*1.5);
+ cam.rotation.set(P.pitch+swP+kick*.09+j(),P.yaw+swY+j(),roll+j()*1.5);
  const fov=zoomed?75/zoom:75+Math.max(0,speed-6)*1.4;
  cam.fov+=(fov-cam.fov)*ease(18);cam.updateProjectionMatrix();
  const sc=$('scope');sc.style.display=zoomed?'block':'none';$('cross').hidden=zoomed;
@@ -357,18 +412,22 @@ function loop(now){
   o.g.position.lerp(o.to,ease(14));
   const u=o.g.userData,sw=Math.sin(t*14)*.55*mv;
   u.legL.rotation.x=sw;u.legR.rotation.x=-sw;
-  u.hpBg.lookAt(cam.position);u.hpFg.lookAt(cam.position);
+  u.hpBg.lookAt(cam.position);
+  if(!o.gl){o.gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glintTex,color:0xfff2c0,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));o.gl.position.set(0,.65,0);o.g.add(o.gl)}
+  o.gl.visible=!!o.sc;
+  if(o.sc)o.gl.scale.setScalar(Math.max(1.5,cam.position.distanceTo(o.g.position)*.09)*(.8+.35*Math.sin(t*9+o.g.id)));u.hpFg.lookAt(cam.position);
  }
  for(const id in others)if(t-others[id].seen>3){S.remove(others[id].g);delete others[id]}
- if(channel&&(sendT-=dt)<=0){sendT=.08;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h,hp:P.hp})}
+ if(channel&&(sendT-=dt)<=0){sendT=.1;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h,hp:P.hp,sc:zoomed&&P.weapon===1?1:0})}
  // 화면 하단 중앙 체력바 갱신
  const hpVal=Math.max(0,Math.round(P.hp));
  $('hpbar').style.width=hpVal+'%';
  $('hpbar').style.background=hpVal>50?'linear-gradient(90deg,#2ecc71,#27ae60)':hpVal>25?'linear-gradient(90deg,#f1c40f,#e67e22)':'linear-gradient(90deg,#e74c3c,#c0392b)';
  $('hptxt').textContent=`HP ${hpVal} / 100`;
  const cd=v=>v>0?Math.ceil(v)+'초':'준비';
- $('hud').textContent=`${P.weapon===2?'단검':P.reload>0?'재장전 중…':'탄 '+P.ammo+'/5'}   속도 ${Math.hypot(P.v.x,P.v.z).toFixed(1)}\nQ ${cd(P.q)}   X ${cd(P.x)}   E ${P.glide?'활공 중':cd(P.e)}\n${mode==='online'?`처치 ${P.kills}  사망 ${P.deaths}  접속 ${Object.keys(others).length+1}명`:'과녁 '+P.score}`;
+ $('hud').textContent=`${P.weapon===2?'단검':P.reload>0?'재장전 중…':'탄 '+P.ammo+'/5'}   속도 ${Math.hypot(P.v.x,P.v.z).toFixed(1)}\n${zoomed?'⚠ 렌즈 반짝임 노출 중  ':''}숨(Shift) ${'■'.repeat(Math.ceil(br))}${'□'.repeat(4-Math.ceil(br))}${winded>0?' 헉헉':''}\nQ ${cd(P.q)}   X ${cd(P.x)}   E ${P.glide?'활공 중':cd(P.e)}\n${mode==='online'?`처치 ${P.kills}  사망 ${P.deaths}  접속 ${Object.keys(others).length+1}명`:'웨이브 '+wave+'  점수 '+P.score}`;
  if((msgT-=dt)<=0)$('msg').textContent='';
+ hurtA*=Math.exp(-3*dt);hmA*=Math.exp(-6*dt);$('hurt').style.opacity=hurtA;$('hm').style.opacity=hmA;
  R.render(S,cam);
 }
 requestAnimationFrame(loop);
