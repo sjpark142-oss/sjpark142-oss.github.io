@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>참치캔 스나이퍼</title>
-<style><!--ver:1.0-->
+<!--ver 1.0--><style>
 body{margin:0;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:#000}
 #menu{position:fixed;inset:0;background:#25384ae8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;text-align:center}
 h1{margin:0;font-size:44px;color:#ffd34d}
@@ -31,9 +31,9 @@ button{background:#ffd34d;cursor:pointer}
 <h1>참치캔 스나이퍼</h1>
 <div id="set">
 <p>조준경 배율 <input id="zoom" type="range" min="2" max="10" value="4"> <b id="zv"></b></p>
-<p>주무기(1번 키) <select id="w1"><option value="4">샷건</option><option value="1">스나이퍼</option><option value="5">기관총</option></select> <input id="nick" placeholder="닉네임" size="10"></p>
-<p>연습 맵 <select id="map"><option value="living">거실</option><option value="toy">장난감 집</option><option value="maze">블록 미로</option><option value="crates">상자 창고</option></select> <small>(온라인은 매 라운드 투표로 맵이 정해져요)</small></p>
-<p><input id="url" placeholder="Supabase URL" value="https://xfhhayhbeziknwcslnuh.supabase.co"> <input id="key" placeholder="Supabase anon key" type="password" value="sb_publishable_BXI9dgA_oNE0PSeAyMPZAA_T_L8WxOb"> <input id="room" placeholder="방 이름" value="room1"></p>
+<p>주무기(1번 키) <select id="w1"><option value="1" selected>스나이퍼</option><option value="4">샷건</option><option value="5">기관총</option></select> <input id="nick" placeholder="닉네임" size="10"></p>
+<p>연습 맵 <select id="map"><option value="living">거실</option><option value="toy">장난감 집</option><option value="maze">블록 미로</option><option value="crates">상자 창고</option><option value="slow">트램폴린 아레나</option></select> <small>(온라인은 매 라운드 투표로 맵이 정해져요)</small></p>
+<p><input id="url" placeholder="Supabase URL" value="https://xfhhayhbeziknwcslnuh.supabase.co"> <input id="key" placeholder="Supabase anon key" type="password" value="sb_publishable_BXI9dgA_oNE0PSeAyMPZAA_T_L8WxOb"> <input id="room" placeholder="방 이름" value="room1"> <small>(slow = 2배 느림, slow3 = 3배 느림 …)</small></p>
 <button id="prac">연습 모드</button> <button id="online">온라인 접속</button>
 </div>
 <div id="pause" hidden><button id="resume">계속하기</button> <button onclick="location.reload()">나가기</button></div>
@@ -60,7 +60,7 @@ onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.s
 S.add(new THREE.HemisphereLight(0xcfe4ff,0x4a2f1c,.6));
 const sun=new THREE.DirectionalLight(0xffd9a0,1.5);sun.position.set(45,48,-20);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0005;
-Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:200});S.add(해);
+Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:200});S.add(sun);
 
 // 집 (거대한 방)
 const boxes=[];
@@ -144,14 +144,26 @@ function buildExtra(name){
   for(let i=0;i<30;i++){const w=3+rnd()*5,x=rnd()*100-50,z=rnd()*100-50;B(x,z,w,3+rnd()*4,3+rnd()*6,0xc79a63)}
  }
 }
-const MAPS=['living','toy','maze','crates'],MAPN={living:'거실',toy:'장난감 집',maze:'블록 미로',crates:'상자 창고'};
+const MAPS=['living','toy','maze','crates'],MAPN={slow:'트램폴린 아레나',living:'거실',toy:'장난감 집',maze:'블록 미로',crates:'상자 창고'};
+const tramps=[];
+function tramp(x,z,y=0,sz=5){box(x,y,z,sz,.6,sz,0xff2e63);tramps.push(boxes[boxes.length-1])}
+function addTramps(name){
+ seed=21+name.length;const cnt=name==='slow'?16:9;
+ for(let i=0;i<cnt;i++)for(let k=0;k<25;k++){const x=rnd()*100-50,z=rnd()*100-50,c=new THREE.Box3(new V(x-3.6,0,z-3.6),new V(x+3.6,6,z+3.6));
+  if(!boxes.some(b=>b.intersectsBox(c))){tramp(x,z);break}}
+}
+function buildSlow(){ // 트램폴린 아레나: 튀어 올라 공중 저격
+ const B=(x,z,w,d,h,c,y=0)=>box(x,y,z,w,h,d,c);
+ for(const [x,z] of [[-30,-30],[30,-30],[-30,30],[30,30],[0,-40],[0,40]]){B(x,z,12,12,1,0x8e44ad,4);tramp(x,z,5,4);tramp(x+11,z>0?z-6:z+6)}
+ B(0,0,14,14,1,0x2980b9,7);for(const [x,z] of [[-11,0],[11,0],[0,-11],[0,11]])tramp(x,z);
+}
 let extra=[],extraB=[],furnOn=true;
 const dropBoxes=set=>{const q=new Set(set);boxes.splice(0,boxes.length,...boxes.filter(b=>!q.has(b)))};
 function setMap(name){
- extra.forEach(o=>S.remove(o));dropBoxes(extraB);extra=[];extraB=[];
+ extra.forEach(o=>S.remove(o));dropBoxes(extraB);dropBoxes(tramps);extra=[];extraB=[];tramps.length=0;
  if(name==='living'&&!furnOn){furn.forEach(o=>S.add(o));boxes.push(...furnB);furnOn=true}
  if(name!=='living'&&furnOn){furn.forEach(o=>S.remove(o));dropBoxes(furnB);furnOn=false}
- const n0=S.children.length,b0=boxes.length;buildExtra(name);
+ const n0=S.children.length,b0=boxes.length;buildExtra(name);if(name==='slow')buildSlow();addTramps(name);
  extra=S.children.slice(n0);extraB=boxes.slice(b0);
 }
 // ---- 5분 라운드: 맵 투표 → 플레이 → 랭킹 (벽시계 기준이라 같은 방 사람들과 자동으로 동기화) ----
@@ -159,18 +171,18 @@ const VOTE=20,MATCH=300,RES=15,CYC=VOTE+MATCH+RES,votes={};
 const phaseNow=()=>{const c=Date.now()/1000,n=Math.floor(c/CYC),t=c-n*CYC;return t<VOTE?{n,p:'vote',left:VOTE-t}:t<VOTE+MATCH?{n,p:'play',left:VOTE+MATCH-t}:{n,p:'res',left:CYC-t}};
 const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
 function setBoard(t){const b=$('board');b.style.display=t?'block':'none';if(t)b.textContent=t}
-function winner(){const c={};Object.values(votes).forEach(m=>c[m]=(c[m]||0)+1);let best=MAPS[cycN%4],bc=0;for(const m of MAPS)if((c[m]||0)>bc){bc=c[m];best=m}return best}
+function winner(){if(slowRoom)return 'slow';const c={};Object.values(votes).forEach(m=>c[m]=(c[m]||0)+1);let best=MAPS[cycN%4],bc=0;for(const m of MAPS)if((c[m]||0)>bc){bc=c[m];best=m}return best}
 function onlineVote(c){if(mode!=='online'||lastPh!=='vote'||!/^Digit[1-4]$/.test(c))return false;const m=MAPS[+c.slice(5)-1];votes[myId]=m;myVote=1;voteT=0;send('vote',{id:myId,m});return true}
 function matchTick(dt){
  const ph=phaseNow();
  if(ph.n!==cycN){cycN=ph.n;for(const k in votes)delete votes[k];myVote=null;matchMap=null;lastPh='';joinT=0;P.kills=0;P.deaths=0}
  if(ph.p!==lastPh){const prev=lastPh;lastPh=ph.p;if(ph.p==='play'&&prev==='vote'){matchMap=winner();setMap(matchMap);respawn()}}
- if(ph.p==='play'&&!matchMap&&(joinT+=dt)>3){matchMap=MAPS[cycN%4];setMap(matchMap);respawn()}
+ if(ph.p==='play'&&!matchMap&&(joinT+=dt)>3){matchMap=slowRoom?'slow':MAPS[cycN%4];setMap(matchMap);respawn()}
  frozen=ph.p!=='play'||!matchMap;
  if(ph.p==='vote'&&myVote!==null&&(voteT-=dt)<=0){voteT=2;send('vote',{id:myId,m:votes[myId]})}
- $('mt').textContent=({vote:'맵 투표 ',play:'남은 시간 ',res:'다음 라운드까지 '})[ph.p]+fmt(ph.left)+(ph.p==='play'?'   내 처치 '+P.kills:'');
+ $('mt').textContent=({vote:'맵 투표 ',play:'남은 시간 ',res:'다음 라운드까지 '})[ph.p]+fmt(ph.left)+(slowRoom?'   🐢 SLOW ×'+Math.round(10/slowK)/10:'')+(ph.p==='play'?'   내 처치 '+P.kills:'');
  let t='';
- if(ph.p==='vote'){const c={};Object.values(votes).forEach(m=>c[m]=(c[m]||0)+1);t='맵 투표 — 숫자키로 선택\n'+MAPS.map((m,i)=>(i+1)+'. '+MAPN[m]+'  ('+(c[m]||0)+'표)'+(votes[myId]===m?'  ◀ 내 선택':'')).join('\n')}
+ if(ph.p==='vote'&&slowRoom)t='🐢 슬로우 모션 방!\n곧 트램폴린 아레나에서 시작해요';else if(ph.p==='vote'){const c={};Object.values(votes).forEach(m=>c[m]=(c[m]||0)+1);t='맵 투표 — 숫자키로 선택\n'+MAPS.map((m,i)=>(i+1)+'. '+MAPN[m]+'  ('+(c[m]||0)+'표)'+(votes[myId]===m?'  ◀ 내 선택':'')).join('\n')}
  else if(ph.p==='res'){const rows=[{nm:nick,k:P.kills},...Object.values(others).filter(o=>!o.bot).map(o=>({nm:o.nm||'플레이어',k:o.k||0}))].sort((a,b)=>b.k-a.k);t='🏆 최종 랭킹\n'+rows.slice(0,10).map((r,i)=>(i+1)+'위  '+r.nm+'  '+r.k+'킬').join('\n')}
  else if(!matchMap)t='맵 동기화 중…';
  setBoard(t);
@@ -192,7 +204,7 @@ const beamT={value:0};
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(11,19,62,32,1,true),new THREE.ShaderMaterial({uniforms:{t:beamT},transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,
  vertexShader:'varying vec2 u;varying vec3 n,v;void main(){u=uv;n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);v=-p.xyz;gl_Position=projectionMatrix*p;}',
  fragmentShader:'uniform float t;varying vec2 u;varying vec3 n,v;void main(){float e=pow(abs(dot(normalize(n),normalize(v))),2.);float s=.8+.2*sin(u.x*60.+t*.4);gl_FragColor=vec4(1.,.82,.5,.13*e*s*u.y);}'}));
-beam.position.set(36,14,-20);beam.rotation.z=-1;S.add(방긋);
+beam.position.set(36,14,-20);beam.rotation.z=-1;S.add(beam);
 const dp=[];for(let i=0;i<600;i++)dp.push(rnd()*110-55,rnd()*25,rnd()*110-55);
 const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(dp,3)),new THREE.PointsMaterial({color:0xfff0c8,size:.06,transparent:true,opacity:.6}));S.add(dust);
 
@@ -238,11 +250,11 @@ const fx=[];
 function spark(p,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.07,.07,.07),new THREE.MeshBasicMaterial({color:c}));m.position.copy(p);S.add(m);fx.push({m,v:rndDir().multiplyScalar(2+Math.random()*4),life:.45})}}
 let kick=0,shake=0,drop=0,swx=0,swy=0,bob=0,dip=0,roll=0,air=0;
 let scX=0,scY=0,scRot=0;
-const P={am:{1:5,3:25,4:6,5:30},main:4,rw:1,pos:new V(0,0,20),v:new V(),yaw:0,pitch:0,h:1,hp:100,ground:true,slide:false,glide:false,ammo:5,reload:0,cool:0,q:0,x:0,e:0,weapon:1,kills:0,deaths:0,score:0};
+const P={am:{1:5,3:25,4:6,5:30},main:1,rw:1,pos:new V(0,0,20),v:new V(),yaw:0,pitch:0,h:1,hp:100,ground:true,slide:false,glide:false,ammo:5,reload:0,cool:0,q:0,x:0,e:0,weapon:1,kills:0,deaths:0,score:0};
 const keys={},others={},targets=[],myId=Math.random().toString(36).slice(2,8);
 let mode=null,channel=null,scoped=false,zoom=4,swing=0,sendT=0,t=0,msgT=0;
 onerror=m=>{$('msg').textContent='오류: '+m;msgT=6};
-let frozen=false,pracT=300,cycN=-1,lastPh='',matchMap=null,myVote=null,voteT=0,joinT=0,nick='',stabT=0,cyS=0,AC,hurtA=0,hmA=0,br=4,winded=0,wave=0,waveT=1.5,botN=0;
+let slowK=.5,slowRoom=false,kslow=0,frozen=false,pracT=300,cycN=-1,lastPh='',matchMap=null,myVote=null,voteT=0,joinT=0,nick='',stabT=0,cyS=0,AC,hurtA=0,hmA=0,br=4,winded=0,wave=0,waveT=1.5,botN=0;
 const locked=()=>document.pointerLockElement===R.domElement;
 const say=s=>{$('msg').textContent=s;msgT=2};
 const send=(event,payload)=>channel&&channel.send({type:'broadcast',event,payload});
@@ -298,7 +310,7 @@ function botAI(dt){
 try{for(const k of['zoom','url','key'])$(k).value=localStorage.getItem('sn_'+k)||$(k).value}catch(e){}
 const showZoom=()=>$('zv').textContent=$('zoom').value+'배';$('zoom').oninput=showZoom;showZoom();
 
-function start(m){nick=$('nick').value.trim()||'플레이어'+Math.floor(Math.random()*90+10);P.main=+$('w1').value;P.weapon=P.main;if(m==='practice')setMap($('map').value);AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
+function start(m){const sm=m==='online'&&/^slow(\d*\.?\d+)?$/i.exec($('room').value.trim());slowRoom=!!sm;slowK=sm?1/Math.min(50,Math.max(1,+(sm[1]||2))):1;if(slowRoom)$('vig').style.boxShadow='inset 0 0 24vmin #2f7dffaa';nick=$('nick').value.trim()||'플레이어'+Math.floor(Math.random()*90+10);P.main=+$('w1').value;P.weapon=P.main;if(m==='practice')setMap($('map').value);AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
  mode=m;zoom=+$('zoom').value;
  try{for(const k of['zoom','url','key'])localStorage.setItem('sn_'+k,$(k).value)}catch(e){}
  $('set').hidden=true;$('pause').hidden=false;R.domElement.requestPointerLock();
@@ -326,7 +338,7 @@ $('online').onclick=()=>{
    o.g.userData.hpFg.scale.x=ratio;
    o.g.userData.hpFg.position.x=-.33*(1-ratio);
   }).on('broadcast',{event:'hit'},({payload:d})=>{if(d.to===myId)hurt(d.dmg,d.by)})
-  .on('broadcast',{event:'heal'},({payload:d})=>potionBurst(d.x,d.y,d.z,true)).on('broadcast',{event:'vote'},({payload:d})=>{votes[d.id]=d.m}).on('broadcast',{event:'die'},({payload:d})=>{if(d.by===myId){P.kills++;say('처치! +1')}})
+  .on('broadcast',{event:'heal'},({payload:d})=>potionBurst(d.x,d.y,d.z,true)).on('broadcast',{event:'vote'},({payload:d})=>{votes[d.id]=d.m}).on('broadcast',{event:'die'},({payload:d})=>{if(d.by===myId){P.kills++;say('처치! +1');if(slowRoom)kslow=.8}})
   .subscribe(s=>{if(s==='SUBSCRIBED')say('온라인 접속 완료');if(s==='CHANNEL_ERROR')say('접속 실패: URL과 키를 확인하세요')});
   respawn();start('online');
  }catch(e){$('err').textContent='접속 실패: '+e.message}
@@ -350,7 +362,7 @@ onkeydown=e=>{
   else if(P.ground&&sp>2){P.slide=true;const n=Math.max(sp,10);P.v.x*=n/sp;P.v.z*=n/sp}
  }
  if(c==='Space'&&P.ground)jump(6);
- if(c==='KeyQ'&&P.ground&&P.q<=0){jump(6*Math.sqrt(1.5));P.q=0}
+ if(c==='KeyQ'&&P.q<=0&&(P.ground||!P.aq)){if(!P.ground)P.aq=true;jump(6*Math.sqrt(1.5));P.q=10}
  // 체력 회복 쿨타임 20배 느리게 (10초 -> 200초)
  if(c==='KeyX'&&P.x<=0&&!frozen){throwPotion();P.x=15;say('회복 물약 투척!')}
  if(c==='KeyE'){if(P.glide){P.glide=false}else if(!P.ground&&P.e<=0){P.glide=true;P.gt=0;P.e=10}}
@@ -397,7 +409,7 @@ function attack(stab){
   if(best<range)spark(from.clone().addScaledVector(dir,best),hit?0xff4433:0xe8d3a8,hit?(n>1?4:14):(n>1?2:7));
   if(hit){anyHit=true;
    if(hit.isObject3D){hitMark(false);P.score++;moveTarget(hit);say('명중!')}
-   else{const dmg=melee?(stab?(head?500:35):30):w===3?7:w===4?10:w===5?9:head?100:80;tally[hit]=(tally[hit]||0)+dmg;if(head)anyHead=true}}
+   else{const dmg=melee?(stab?(head?40:35):30):w===3?7:w===4?10:w===5?9:head?100:80;tally[hit]=(tally[hit]||0)+dmg;if(head)anyHead=true}}
   if(!melee){const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([from.clone().addScaledVector(dir,1),from.clone().addScaledVector(dir,best)]),new THREE.LineBasicMaterial({color:0xffee88}));
    S.add(line);setTimeout(()=>{S.remove(line);line.geometry.dispose()},60)}
  }
@@ -452,12 +464,13 @@ function update(dt){
  if(h>old&&boxes.some(b=>overlap(body(),b)))P.h=old;
  move('x',P.v.x*dt);move('z',P.v.z*dt);
  P.ground=false;move('y',P.v.y*dt);
- if(P.ground)P.glide=false;
+ if(P.ground){P.glide=false;P.aq=false;
+  for(const t of tramps)if(Math.abs(P.pos.y-t.max.y)<.12&&P.pos.x>t.min.x-.3&&P.pos.x<t.max.x+.3&&P.pos.z>t.min.z-.3&&P.pos.z<t.max.z+.3){P.v.y=15;P.ground=false;tone(300,.2,'sine',.2,900);break}}
 }
 let last=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
- const dt=Math.min(.03,(now-last)/1000);last=now;t+=dt;
+ const raw=Math.min(.03,(now-last)/1000);last=now;kslow=Math.max(0,kslow-raw);const dt=raw*(slowRoom?(kslow>0?slowK/2:slowK):1);t+=dt;
  if(mode==='online')matchTick(dt);else if(mode==='practice')pracTick(dt);
  if(mode&&!frozen&&(locked()||mode==='online'))update(dt);
  const speed=Math.hypot(P.v.x,P.v.z),ease=r=>1-Math.exp(-r*dt);
