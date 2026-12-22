@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><title>참치캔 스나이퍼</title>
-<!--ver 1.0--><style>
+<html lang="ko"><head><meta charset="utf-8"><meta name="sniper-game" content="1"><title>참치캔 스나이퍼</title>
+<style>
 body{margin:0;overflow:hidden;font-family:system-ui,sans-serif;color:#fff;background:#000}
 #menu{position:fixed;inset:0;background:#25384ae8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:5;text-align:center}
 h1{margin:0;font-size:44px;color:#ffd34d}
@@ -180,10 +180,10 @@ function matchTick(dt){
  if(ph.p==='play'&&!matchMap&&(joinT+=dt)>3){matchMap=slowRoom?'slow':MAPS[cycN%4];setMap(matchMap);respawn()}
  frozen=ph.p!=='play'||!matchMap;
  if(ph.p==='vote'&&myVote!==null&&(voteT-=dt)<=0){voteT=2;send('vote',{id:myId,m:votes[myId]})}
- $('mt').textContent=({vote:'맵 투표 ',play:'남은 시간 ',res:'다음 라운드까지 '})[ph.p]+fmt(ph.left)+(slowRoom?'   🐢 SLOW ×'+Math.round(10/slowK)/10:'')+(ph.p==='play'?'   내 처치 '+P.kills:'');
+ $('mt').textContent=({vote:'맵 투표 ',play:'남은 시간 ',res:'다음 라운드까지 '})[ph.p]+fmt(ph.left)+(abOn?'   🎯 AIM':'')+(slowRoom?'   🐢 SLOW ×'+Math.round(10/slowK)/10:'')+(ph.p==='play'?'   내 처치 '+P.kills:'');
  let t='';
  if(ph.p==='vote'&&slowRoom)t='🐢 슬로우 모션 방!\n곧 트램폴린 아레나에서 시작해요';else if(ph.p==='vote'){const c={};Object.values(votes).forEach(m=>c[m]=(c[m]||0)+1);t='맵 투표 — 숫자키로 선택\n'+MAPS.map((m,i)=>(i+1)+'. '+MAPN[m]+'  ('+(c[m]||0)+'표)'+(votes[myId]===m?'  ◀ 내 선택':'')).join('\n')}
- else if(ph.p==='res'){const rows=[{nm:nick,k:P.kills},...Object.values(others).filter(o=>!o.bot).map(o=>({nm:o.nm||'플레이어',k:o.k||0}))].sort((a,b)=>b.k-a.k);t='🏆 최종 랭킹\n'+rows.slice(0,10).map((r,i)=>(i+1)+'위  '+r.nm+'  '+r.k+'킬').join('\n')}
+ else if(ph.p==='res'){const rows=[{nm:nick+(abOn?' 🎯':''),k:P.kills},...Object.values(others).filter(o=>!o.bot).map(o=>({nm:(o.nm||'플레이어')+(o.ab?' 🎯':''),k:o.k||0}))].sort((a,b)=>b.k-a.k);t='🏆 최종 랭킹\n'+rows.slice(0,10).map((r,i)=>(i+1)+'위  '+r.nm+'  '+r.k+'킬').join('\n')}
  else if(!matchMap)t='맵 동기화 중…';
  setBoard(t);
 }
@@ -254,7 +254,7 @@ const P={am:{1:5,3:25,4:6,5:30},main:1,rw:1,pos:new V(0,0,20),v:new V(),yaw:0,pi
 const keys={},others={},targets=[],myId=Math.random().toString(36).slice(2,8);
 let mode=null,channel=null,scoped=false,zoom=4,swing=0,sendT=0,t=0,msgT=0;
 onerror=m=>{$('msg').textContent='오류: '+m;msgT=6};
-let slowK=.5,slowRoom=false,kslow=0,frozen=false,pracT=300,cycN=-1,lastPh='',matchMap=null,myVote=null,voteT=0,joinT=0,nick='',stabT=0,cyS=0,AC,hurtA=0,hmA=0,br=4,winded=0,wave=0,waveT=1.5,botN=0;
+let abOn=false,abSpd=0,abAcc=0,abOff=0,slowK=.5,slowRoom=false,kslow=0,frozen=false,pracT=300,cycN=-1,lastPh='',matchMap=null,myVote=null,voteT=0,joinT=0,nick='',stabT=0,cyS=0,AC,hurtA=0,hmA=0,br=4,winded=0,wave=0,waveT=1.5,botN=0;
 const locked=()=>document.pointerLockElement===R.domElement;
 const say=s=>{$('msg').textContent=s;msgT=2};
 const send=(event,payload)=>channel&&channel.send({type:'broadcast',event,payload});
@@ -264,6 +264,28 @@ const nz=(d,v=.3,lp=2000)=>{if(!AC)return;const b=AC.createBuffer(1,AC.sampleRat
 const hitMark=head=>{hmA=1;$('hm').style.color=head?'#ff3b3b':'#fff';tone(head?2200:1500,.09,'square',.12,head?1500:1100)};
 // 조준 중인 저격수의 렌즈 반짝임
 const glintTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.15,'rgba(255,240,190,.9)');r.addColorStop(.4,'rgba(255,220,140,.25)');r.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=r;g.fillRect(0,0,128,128);g.fillStyle='rgba(255,245,210,.8)';g.fillRect(62,4,4,120);g.fillRect(4,62,120,4);return new THREE.CanvasTexture(c)})();
+// ---- 확장프로그램 연동(에임 어시스트): 조준경 안에서 중앙에 가장 가까운 사람에게 자동 조준 ----
+addEventListener('message',e=>{const d=e.data;if(e.source===window&&d&&d.src==='sniper-ext'&&d.type==='state')abOn=!!d.on});
+postMessage({src:'sniper-game',type:'ping'},'*');
+const angD=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function abStep(raw,swY,swP,zoomed){
+ abSpd=abSpd*.6+(abAcc/Math.max(raw,.001))*.4;abAcc=0;abOff-=raw;
+ if(!(abOn&&zoomed&&!frozen&&abOff<=0))return;
+ if(abSpd>2200){abOff=.8;return}            // 마우스를 세게 흔들면 조준 해제
+ cam.updateMatrixWorld();
+ const R=.38*Math.min(innerWidth,innerHeight);let best=null,bd=1e9,bp=null;
+ for(const id in others){const o=others[id],c=o.g.position.clone();c.y+=.8*(o.h||1);
+  const v=c.clone().project(cam);if(v.z>1)continue;
+  const d=Math.hypot(v.x*innerWidth/2,v.y*innerHeight/2);if(d>R||d>=bd)continue;
+  const dir=c.clone().sub(cam.position),dist=dir.length();dir.normalize();
+  const ray=new THREE.Ray(cam.position,dir),tmp=new V();
+  if(boxes.some(b=>ray.intersectBox(b,tmp)&&cam.position.distanceTo(tmp)<dist))continue;
+  best=id;bd=d;bp=c}
+ if(!best)return;
+ const dv=bp.sub(cam.position),k=1-Math.exp(-14*raw);
+ P.yaw+=angD(Math.atan2(-dv.x,-dv.z)-(P.yaw+swY))*k;
+ P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch+(Math.atan2(dv.y,Math.hypot(dv.x,dv.z))-(P.pitch+swP+kick*.09))*k));
+}
 // ---- 회복 물약: 던지면 떨어진 곳 반경 7 안의 모두 +25 ----
 const pots=[],bursts=[];
 function throwPotion(){const d=new V(0,0,-1).applyQuaternion(cam.quaternion),m=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),new THREE.MeshBasicMaterial({color:0x4cff7a}));
@@ -378,7 +400,7 @@ function jump(v){
  if(P.slide){const sp=Math.hypot(P.v.x,P.v.z);if(sp>.1){const n=Math.min(sp+2,28);P.v.x*=n/sp;P.v.z*=n/sp}}
 }
 function reload(){const w=P.weapon;if(W[w]&&P.am[w]<W[w].mag&&P.reload<=0){P.rw=w;P.reload=W[w].rt;tone(700,.05,'square',.12);setTimeout(()=>tone(450,.06,'square',.12),W[w].rt*900)}}
-onmousemove=e=>{if(!locked())return;swx+=e.movementX;swy+=e.movementY;const k=.0022/(scoped?zoom*.7:1);P.yaw-=e.movementX*k;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-e.movementY*k))};
+onmousemove=e=>{if(!locked())return;abAcc+=Math.hypot(e.movementX,e.movementY);swx+=e.movementX;swy+=e.movementY;const k=.0022/(scoped?zoom*.7:1);P.yaw-=e.movementX*k;P.pitch=Math.max(-1.5,Math.min(1.5,P.pitch-e.movementY*k))};
 onmouseup=e=>{if(e.button===2)scoped=false;if(e.button===0)keys.Mouse0=false};
 oncontextmenu=e=>e.preventDefault();
 onmousedown=e=>{
@@ -493,6 +515,7 @@ function loop(now){
  cyS=Math.abs(P.pos.y-cyS)>1.2?P.pos.y:cyS+(P.pos.y-cyS)*ease(22);
  cam.position.set(P.pos.x,cyS+cam.userData.h*.85-dip+Math.sin(bob*2)*.025*walk,P.pos.z);
  const j=()=>(Math.random()-.5)*shake*.045;
+ abStep(raw,swY,swP,zoomed);
  cam.rotation.set(P.pitch+swP+kick*.09+j(),P.yaw+swY+j(),roll+j()*1.5);
  const fov=zoomed?75/zoom:75+Math.max(0,speed-6)*1.4;
  cam.fov+=(fov-cam.fov)*ease(18);cam.updateProjectionMatrix();
@@ -520,7 +543,7 @@ function loop(now){
   if(o.sc)o.gl.scale.setScalar(Math.max(1.5,cam.position.distanceTo(o.g.position)*.09)*(.8+.35*Math.sin(t*9+o.g.id)));u.hpFg.lookAt(cam.position);
  }
  for(const id in others)if(t-others[id].seen>3){S.remove(others[id].g);delete others[id]}
- if(channel&&(sendT-=dt)<=0){sendT=.1;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h,hp:P.hp,sc:zoomed&&P.weapon===1?1:0,cm:matchMap,k:P.kills,nm:nick})}
+ if(channel&&(sendT-=dt)<=0){sendT=.1;send('p',{id:myId,x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.yaw,h:P.h,hp:P.hp,sc:zoomed&&P.weapon===1?1:0,cm:matchMap,k:P.kills,nm:nick,ab:abOn?1:0})}
  // 화면 하단 중앙 체력바 갱신
  const hpVal=Math.max(0,Math.round(P.hp));
  $('hpbar').style.width=hpVal+'%';
