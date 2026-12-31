@@ -106,7 +106,7 @@ body.touch #toast{top:30%;font-size:18px}
   <h4>코인 · 경찰 · 독침</h4>
   공중 플립/롤/스핀 착지, 깨지는 상자·유리·에어 보너스로 🪙 획득<br>
   경찰차를 박으면 <b>수배</b>(코인 ×3) · 정면 충돌 +코인/증원 · 옆구리 피격 = 체포(-50🪙)<br>
-  <kbd>B</kbd> 독침 5개 구매(100🪙) · <kbd>Z</kbd> 독침 발사 · <kbd>G</kbd> 꽂힌 독침 폭파<br><kbd>N</kbd> 추적 미사일 3개 구매(300🪙) · <kbd>T</kbd> 미사일 발사 (위력 독침의 3배)<br><kbd>1</kbd> 공항 · <kbd>2</kbd> 야구장 · <kbd>3</kbd> 점프맵 · <kbd>4</kbd> 경찰서 이동<br>✈ 비행기: 공항 발판 위에 서면 탑승 (대한항공 747·전투기·경비행기) · 747은 280km/h 이상에서 <kbd>S</kbd> 로 이륙 · ☢ B-29 핵폭격기는 <kbd>T</kbd> 로 핵 투하(미사일 50+독침 100 소모) · 전투기는 <kbd>T</kbd> 미사일(보유 미사일 소모)(밑에서 떨어진 뒤 점화·추적거리 2배·1발 격추) · <kbd>W</kbd><kbd>S</kbd> 피치 · <kbd>A</kbd><kbd>D</kbd> 롤(지상은 방향) · <kbd>Q</kbd><kbd>E</kbd> 방향 · <kbd>Shift</kbd> 추력↑ <kbd>Space</kbd> 추력↓ · <kbd>R</kbd> 내리기
+  <kbd>B</kbd> 독침 5개 구매(100🪙) · <kbd>Z</kbd> 독침 발사 · <kbd>G</kbd> 꽂힌 독침 폭파<br><kbd>N</kbd> 추적 미사일 3개 구매(300🪙) · <kbd>T</kbd> 미사일 발사 (위력 독침의 3배) · <kbd>U</kbd> 휴대용 핵폭탄 발사 (선물받은 개수만큼)<br><kbd>1</kbd> 공항 · <kbd>2</kbd> 야구장 · <kbd>3</kbd> 점프맵 · <kbd>4</kbd> 경찰서 이동<br>✈ 비행기: 공항 발판 위에 서면 탑승 (대한항공 747·전투기·경비행기) · 747은 280km/h 이상에서 <kbd>S</kbd> 로 이륙 · ☢ B-29 핵폭격기는 <kbd>T</kbd> 로 핵 투하(미사일 50+독침 100 소모) · 전투기는 <kbd>T</kbd> 미사일(보유 미사일 소모)(밑에서 떨어진 뒤 점화·추적거리 2배·1발 격추) · <kbd>W</kbd><kbd>S</kbd> 피치 · <kbd>A</kbd><kbd>D</kbd> 롤(지상은 방향) · <kbd>Q</kbd><kbd>E</kbd> 방향 · <kbd>Shift</kbd> 추력↑ <kbd>Space</kbd> 추력↓ · <kbd>R</kbd> 내리기
   <h4>기타</h4>
   <kbd>R</kbd> 처음 위치 · <kbd>F</kbd> 바로 세우기 · <kbd>C</kbd> 카메라 · <kbd>M</kbd> 소리
 </div>
@@ -119,7 +119,7 @@ body.touch #toast{top:30%;font-size:18px}
   <label>상승 질소 소모 (psi/초)<input id="s_lift" type="number" min="0" step="50" value="1500"></label>
   <label>공중회전 질소 소모 (psi/초)<input id="s_rot" type="number" min="0" step="50" value="0"></label>
 </details>
-<div id="gbar" class="panel">🪙 <b id="g_coin">0</b><span>💉 <b id="g_nd">0</b></span><span id="g_wanted"></span><span>🚀 <b id="g_ms">0</b></span><button id="g_buy">B · 독침 5개 (100🪙)</button><button id="g_buyms">N · 미사일 3개 (300🪙)</button></div>
+<div id="gbar" class="panel">🪙 <b id="g_coin">0</b><span>💉 <b id="g_nd">0</b></span><span id="g_wanted"></span><span>🚀 <b id="g_ms">0</b></span><span>☢ <b id="g_nk">0</b></span><button id="g_buy">B · 독침 5개 (100🪙)</button><button id="g_buyms">N · 미사일 3개 (300🪙)</button></div>
 <div id="hud" class="panel">
   <div id="spd">0<small>km/h</small></div>
   <div id="nit">
@@ -156,6 +156,17 @@ body.touch #toast{top:30%;font-size:18px}
    <button id="d_give" style="width:100%">💸 코인 보내기 / 회수</button>
    <button id="d_chk" style="width:100%">👁 플레이어 돈 확인</button>
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><button class="d_sm" data-t="cessna">✈ 경비행기 소환</button><button class="d_sm" data-t="kal">✈ 대한항공 소환</button><button class="d_sm" data-t="jet">✈ 전투기 소환</button><button class="d_sm" data-t="bomber">☢ B-29 소환</button></div>
+   <div id="d_pun" style="display:none;border-top:1px solid rgba(255,255,255,.25);margin-top:6px;padding-top:6px">
+    <b>🎭 벌 / 선물 (psj_1128개발자 전용)</b>
+    <label>대상<select id="d_pt"><option value="">— 대상 선택 —</option><option value="__self">나 자신 (개발자)</option></select></label>
+    <label>메시지 (검은 바탕 + 빨간 글씨, 3초)<input id="d_pm" maxlength="60" placeholder="예: 너는 죄를 지었다"></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><button id="d_pmis">🎯 추적 미사일 벌</button><button id="d_phog">🦔 고슴도치 벌</button></div>
+    <label>핵폭탄 개수<input id="d_pnk" type="number" min="1" max="20" value="3"></label>
+    <button id="d_pgift" style="width:100%">☢ 휴대용 핵폭탄 선물</button>
+    <button id="d_prel" style="width:100%">🔓 선택한 대상 벌 풀기</button>
+    <div id="d_plist" style="font-size:12px;line-height:1.7"></div>
+    <details><summary>벌 영구 저장용 Supabase SQL (1회 실행)</summary><textarea id="d_sql2" readonly rows="8" style="width:100%;box-sizing:border-box;font-size:11px"></textarea></details>
+   </div>
    <div id="d_list" style="font-size:12px;line-height:1.5;white-space:pre-wrap"></div>
    <button id="d_rain" style="width:100%">☢ 핵폭탄 비: OFF (9)</button>
    <label style="display:flex;gap:8px;align-items:center"><input id="d_pvp" type="checkbox"> PvP 전체 끄기 (모든 플레이어 공격 무효)</label>
@@ -380,38 +391,162 @@ function buildTunnel(x0,z0,x1,z1,rnd){   // 도로 중심선 따라 덮인 구�
  bon.push(...[0,1,2,3,4].map(i=>({c:alongX?[a0+10+i*18,1.8,c]:[c,1.8,a0+10+i*18],alive:true,t:0})));
 }
 
+/* ---------- 현실적인 도시: 구역(도심·중심가·주택가·공업지대) / 인도 / 가로수 / 신호등 ---------- */
+const CPAL={
+ glass:[[.3,.5,.65],[.22,.34,.46],[.35,.55,.55],[.25,.3,.4],[.45,.55,.65]],
+ office:[[.62,.63,.66],[.74,.7,.62],[.55,.57,.6],[.7,.72,.76],[.8,.78,.74]],
+ brick:[[.55,.27,.2],[.62,.35,.26],[.5,.32,.26],[.68,.5,.36],[.45,.28,.24]],
+ house:[[.85,.82,.72],[.78,.82,.86],[.82,.7,.6],[.7,.78,.7],[.9,.88,.82],[.75,.6,.5]],
+ roofs:[[.45,.2,.16],[.3,.3,.34],[.38,.28,.22],[.25,.3,.28]]
+};
+const cpick=(a,rnd)=>a[Math.floor(rnd()*a.length)].map(c=>c*(.9+rnd()*.2));
+function fq(a,b,c,d,hint,col,k){const n=norm(cross(sub(b,a),sub(c,b)));if(dot(n,hint)<0)quad(a,d,c,b,[-n[0],-n[1],-n[2]],col,k);else quad(a,b,c,d,n,col,k)}
+function cornice(x0,z0,x1,z1,y,col){addBox(x0-.4,y-.45,z0-.4,x1+.4,y+.25,z1+.4,col.map(c=>Math.min(1,c*1.18)),3)}
+function roofKit(x0,z0,x1,z1,y,rnd,H){
+ const w=x1-x0,d=z1-z0;if(w<7||d<7)return;
+ const bx=x0+w*(.12+rnd()*.35),bz=z0+d*(.12+rnd()*.35),bw=Math.min(w*.32,7+rnd()*5),bd=Math.min(d*.32,6+rnd()*4);
+ addBox(bx,y,bz,bx+bw,y+3+rnd()*1.5,bz+bd,[.56,.55,.54],3);                       // 기계실
+ for(let i=0,n=2+(rnd()*2|0);i<n;i++){const ax=x0+1.5+rnd()*(w-5),az=z0+1.5+rnd()*(d-5);   // 실외기
+  addBox(ax,y,az,ax+2.4,y+1.5,az+2.4,[.62,.64,.66],3);addBox(ax+.5,y+1.5,az+.5,ax+1.9,y+1.7,az+1.9,[.25,.25,.27],3)}
+ if(H>45){const mx=(x0+x1)/2,mz=(z0+z1)/2,ah=12+rnd()*26;addBox(mx-.25,y,mz-.25,mx+.25,y+ah,mz+.25,[.72,.72,.74],3);
+  if(H>90)addBox(mx-.4,y+ah,mz-.4,mx+.4,y+ah+.8,mz+.4,[1,.15,.1],7)}               // 안테나 + 항공등
+ else if(rnd()<.45){const tx=x0+2+rnd()*(w-8),tz=z0+2+rnd()*(d-8);addBox(tx+.2,y,tz+.2,tx+2.8,y+2,tz+2.8,[.3,.3,.3],3);addBox(tx,y+2,tz,tx+3,y+5.2,tz+3,[.45,.32,.2],3)}   // 물탱크
+}
+function mkBuilding(x0,z0,x1,z1,H,zone,rnd,pr){
+ const useGlass=zone==='down'?rnd()<.65:(zone==='mid'?rnd()<.3:false);
+ const brick=zone==='apt'||(zone==='mid'&&!useGlass&&rnd()<.4);
+ const col=cpick(useGlass?CPAL.glass:(brick?CPAL.brick:CPAL.office),rnd);
+ const kind=useGlass?10:(brick?11:1);
+ let y=0;
+ if(zone==='down'||zone==='mid'){
+  const r=pr||[x0,z0,x1,z1],pod=zone==='down'?6.5:5.2,sc=cpick(CPAL.office,rnd).map(c=>c*.8);
+  solid(r[0]-.5,0,r[1]-.5,r[2]+.5,pod,r[3]+.5,sc,12);cornice(r[0]-.5,r[1]-.5,r[2]+.5,r[3]+.5,pod,sc);y=pod;
+ }
+ const tiers=H>130?3:(H>60?2:1),hs=tiers===3?[H*.55,H*.82,H]:(tiers===2?[H*.7,H]:[H]);
+ let a0=x0,b0=z0,a1=x1,b1=z1;
+ for(let t=0;t<tiers;t++){
+  if(t>0){const ins=Math.min(5+rnd()*3,Math.min(a1-a0,b1-b0)*.2);a0+=ins;b0+=ins;a1-=ins;b1-=ins}
+  const tc=col.map(c=>c*(1-.06*t));
+  solid(a0,y,b0,a1,hs[t],b1,tc,kind);cornice(a0,b0,a1,b1,hs[t],tc);y=hs[t];
+ }
+ roofKit(a0,b0,a1,b1,H,rnd,H);
+}
+function mkWarehouse(x0,z0,x1,z1,rnd){
+ const h=8+rnd()*5,col=cpick([[.62,.64,.66],[.55,.6,.65],[.7,.68,.6],[.5,.55,.5]],rnd);
+ solid(x0,0,z0,x1,h,z1,col,3);cornice(x0,z0,x1,z1,h,col);
+ for(let x=x0+6;x<x1-8;x+=11){addBox(x,0,z1-.05,x+4.5,4.4,z1+.2,[.32,.36,.42],3);addBox(x,4.4,z1-.05,x+4.5,4.7,z1+.25,[.9,.8,.1],3)}
+ addBox(x0,5.2,z1-.04,x1,5.5,z1+.08,[.25,.3,.35],3);
+ for(let i=0;i<3;i++){const vx=x0+10+rnd()*(x1-x0-24),vz=z0+6+rnd()*(z1-z0-14);addBox(vx,h,vz,vx+3,h+1.6,vz+3,[.7,.72,.74],3)}
+}
+function gable(x0,z0,x1,z1,y,rh,col,wallc,alongX){
+ const e=.45;x0-=e;z0-=e;x1+=e;z1+=e;const xm=(x0+x1)/2,zm=(z0+z1)/2,yt=y+rh;
+ if(alongX){
+  fq([x0,y,z0],[x1,y,z0],[x1,yt,zm],[x0,yt,zm],[0,1,-1],col,3);fq([x0,y,z1],[x1,y,z1],[x1,yt,zm],[x0,yt,zm],[0,1,1],col,3);
+  tri([x0,y,z0],[x0,y,z1],[x0,yt,zm],[-1,0,0],wallc,3);tri([x1,y,z0],[x1,y,z1],[x1,yt,zm],[1,0,0],wallc,3);
+ }else{
+  fq([x0,y,z0],[x0,y,z1],[xm,yt,z1],[xm,yt,z0],[-1,1,0],col,3);fq([x1,y,z0],[x1,y,z1],[xm,yt,z1],[xm,yt,z0],[1,1,0],col,3);
+  tri([x0,y,z0],[x1,y,z0],[xm,yt,z0],[0,0,-1],wallc,3);tri([x0,y,z1],[x1,y,z1],[xm,yt,z1],[0,0,1],wallc,3);
+ }
+}
+function mkHouse(lx0,lz0,lx1,lz1,front,rnd){
+ const lw=lx1-lx0,ld=lz1-lz0;
+ const lawn=(rnd()<.8?[.2,.4,.15]:[.32,.38,.18]).map(c=>c*(.85+rnd()*.3));
+ F(lx0,lz0,lx1,lz1,.07,lawn,5);
+ const bw=10+rnd()*4,bd=8+rnd()*3,bh=(rnd()<.45?6.4:3.2)+.3;
+ const bx0=lx0+(lw-bw)/2+(rnd()-.5)*3,bz0=front>0?lz1-bd-4.5:lz0+4.5,bx1=bx0+bw,bz1=bz0+bd;
+ const wall=cpick(CPAL.house,rnd),rc=cpick(CPAL.roofs,rnd);
+ solid(bx0,0,bz0,bx1,bh,bz1,wall,11);
+ gable(bx0,bz0,bx1,bz1,bh,2.2+rnd()*1.2,rc,wall,bw>bd);
+ const dz=front>0?bz1:bz0,dx=bx0+bw*(.3+rnd()*.4);
+ addBox(dx-.6,0,front>0?dz-.05:dz-.2,dx+.6,2.2,front>0?dz+.2:dz+.05,[.35,.2,.12],3);                  // 현관문
+ addBox(bx0+1.2,bh,bz0+1.2,bx0+2.2,bh+3.2,bz0+2.2,[.5,.25,.2],3);                                      // 굴뚝
+ F(lx0+1.2,front>0?bz1-2:lz0,lx0+4.4,front>0?lz1:bz0+2,.08,[.3,.3,.31],5);                              // 진입로
+ tree(lx1-3,front>0?lz1-5:lz0+5,rnd,true);
+}
+function sidewalk(cx,cz){
+ const B=BLK,E=BLK-6.5,c1=[.56,.56,.54],c2=[.7,.7,.68],cw=.35;
+ F(cx-B,cz-B,cx+B,cz-E,.07,c1,5);F(cx-B,cz+E,cx+B,cz+B,.07,c1,5);F(cx-B,cz-E,cx-E,cz+E,.07,c1,5);F(cx+E,cz-E,cx+B,cz+E,.07,c1,5);
+ F(cx-B,cz-B,cx+B,cz-B+cw,.085,c2,3);F(cx-B,cz+B-cw,cx+B,cz+B,.085,c2,3);
+ F(cx-B,cz-B+cw,cx-B+cw,cz+B-cw,.085,c2,3);F(cx+B-cw,cz-B+cw,cx+B,cz+B-cw,.085,c2,3);
+}
+function streetTrees(cx,cz,rnd){
+ const T=BLK-2.6;
+ for(const s of [-1,1])for(const t of [-22,22])for(const [x,z] of [[cx+t,cz+s*T],[cx+s*T,cz+t]]){
+  const h=4.5+rnd()*2.5,cc=[.1+rnd()*.07,.34+rnd()*.14,.12+rnd()*.05];
+  solid(x-.2,0,z-.2,x+.2,h*.62,z+.2,[.3,.2,.12],3,true);
+  solid(x-1.9,h*.45,z-1.9,x+1.9,h*.45+3.4,z+1.9,cc,3,false);
+ }
+}
+function trafficLights(X,Z,a,b){
+ const dark=[.17,.18,.2],ph=((a+b)&1)===0;
+ const lamp=(hx,hy,hz,fx,fz,green)=>{
+  const g=green?[.1,1,.3]:[1,.1,.1],y0=green?hy+.1:hy+.75,y1=y0+.3;
+  if(fz)addBox(hx-.14,y0,fz>0?hz+.26:hz-.34,hx+.14,y1,fz>0?hz+.34:hz-.26,g,7);
+  else addBox(fx>0?hx+.26:hx-.34,y0,hz-.14,fx>0?hx+.34:hx-.26,y1,hz+.14,g,7)};
+ // 남북 방향 신호: 북동 모서리 기둥, 팔은 서쪽(-x)으로
+ let px=X+13.5,pz=Z+13.5;
+ addBox(px-.16,0,pz-.16,px+.16,6.6,pz+.16,dark,3);addBox(px-8.5,6.1,pz-.12,px,6.4,pz+.12,dark,3);
+ addBox(px-8.3,5,pz-.28,px-7.7,6.15,pz+.28,dark,3);lamp(px-8,5,pz,0,1,ph);
+ // 동서 방향 신호: 북서 모서리 기둥, 팔은 남쪽(-z)으로
+ px=X-13.5;pz=Z+13.5;
+ addBox(px-.16,0,pz-.16,px+.16,6.6,pz+.16,dark,3);addBox(px-.12,6.1,pz-8.5,px+.12,6.4,pz,dark,3);
+ addBox(px-.28,5,pz-8.3,px+.28,6.15,pz-7.7,dark,3);lamp(px,5,pz-8,-1,0,!ph);
+}
+function buildLotZone(cx,cz,zone,rnd){
+ const E=BLK-6.5;
+ const lots4=g=>{const w=(2*E-g)/2,r=[];for(const sx of [0,1])for(const sz of [0,1]){const x0=cx-E+sx*(w+g),z0=cz-E+sz*(w+g);r.push([x0,z0,x0+w,z0+w])}return r};
+ const jit=(r,m)=>[r[0]+rnd()*m,r[1]+rnd()*m,r[2]-rnd()*m,r[3]-rnd()*m];
+ if(zone==='down'){
+  const r=rnd();
+  if(r<.42){const H=90+Math.pow(rnd(),1.4)*140,m=14+rnd()*8;mkBuilding(cx-E+m,cz-E+m,cx+E-m,cz+E-m,H,'down',rnd,[cx-E,cz-E,cx+E,cz+E])}
+  else if(r<.82){for(const l of lots4(4)){if(rnd()<.06)continue;const q=jit(l,2.5);mkBuilding(q[0],q[1],q[2],q[3],60+Math.pow(rnd(),1.6)*120,'down',rnd,null)}}
+  else{const alongX=rnd()<.5,g=4,w=(2*E-g)/2;
+   for(const s of [0,1]){const a=-E+s*(w+g);const q=alongX?[cx-E,cz+a,cx+E,cz+a+w]:[cx+a,cz-E,cx+a+w,cz+E];mkBuilding(q[0]+2,q[1]+2,q[2]-2,q[3]-2,50+rnd()*110,'down',rnd,null)}}
+ }else if(zone==='mid'){
+  const r=rnd();
+  if(r<.5){for(const l of lots4(4)){if(rnd()<.08)continue;const q=jit(l,2);mkBuilding(q[0],q[1],q[2],q[3],22+rnd()*44,'mid',rnd,null)}}
+  else if(r<.8){mkBuilding(cx-E+1,cz-E+1,cx+E-1,cz-2,24+rnd()*36,'mid',rnd,null);
+   const w=(2*E-6)/2;for(const s of [0,1]){const x0=cx-E+s*(w+6);mkBuilding(x0+1,cz+2,x0+w-1,cz+E-1,18+rnd()*34,'mid',rnd,null)}}
+  else mkBuilding(cx-E+1,cz-E+1,cx+E-1,cz+E-1,18+rnd()*22,'mid',rnd,null);
+ }else if(zone==='apt'){
+  for(const l of lots4(4)){if(rnd()<.04)continue;const q=jit(l,2);mkBuilding(q[0],q[1],q[2],q[3],13+rnd()*16,'apt',rnd,null)}
+ }else if(zone==='house'){
+  const lw=2*E/4;
+  for(const [za,zb,fr] of [[cz-E,cz-15,-1],[cz+15,cz+E,1]])for(let n=0;n<4;n++)mkHouse(cx-E+n*lw,za,cx-E+(n+1)*lw,zb,fr,rnd);
+  F(cx-E,cz-15,cx+E,cz+15,.07,[.2,.42,.16],5);F(cx-E,cz-2,cx+E,cz+2,.08,[.6,.57,.5],5);
+  for(let n=0;n<3;n++)tree(cx-E+14+n*26+rnd()*4,cz+(rnd()<.5?-8:8),rnd,true);
+ }else{
+  mkWarehouse(cx-E,cz-E,cx+E,cz-6,rnd);
+  F(cx-E,cz-2,cx+E,cz+E,.07,[.22,.22,.22],5);
+  const cc=[[.75,.2,.15],[.15,.35,.65],[.85,.65,.1],[.2,.5,.3],[.6,.6,.62],[.8,.4,.1]];
+  for(let r=0;r<3;r++)for(let c=0;c<5;c++){if(rnd()<.25)continue;const x=cx-E+4+c*15.5,z=cz+4+r*11,st=rnd()<.4?2:1;
+   for(let k=0;k<st;k++)solid(x,k*2.6,z,x+12,k*2.6+2.5,z+2.6,cc[(rnd()*cc.length)|0],3)}
+ }
+}
+
 function buildCity(){
  const rnd=mulberry32(20241106);
  const padPark=[.14,.38,.12],padConc=[.3,.3,.29];
  const pal=[[.62,.63,.66],[.45,.5,.58],[.74,.7,.62],[.33,.36,.42],[.55,.45,.4],[.7,.72,.76],[.25,.3,.38],[.8,.78,.74],[.38,.5,.55]];
  const stunt=new Set(['0,0','1,1']);
  for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
-  mute=false;const cx=P*i,cz=P*j,key=i+','+j;
+  mute=false;const cx=P*i,cz=P*j,key=i+','+j;if(Math.max(Math.abs(i),Math.abs(j))<7)trafficLights(60+P*i,60+P*j,i,j);
   const isInfra=INFRA_BLK[key];const isStunt=stunt.has(key)||!!isInfra;
   const rr=rnd();
   const park=!isStunt&&(rr<.11||(i===1&&j===0)||(i===0&&j===1)||(i===-3&&j===-2)||(i===3&&j===2)||(i===-2&&j===4)||(i===4&&j===-3)||(i===-5&&j===-5)||(i===6&&j===-1));
   const pad=park?padPark:padConc;
   quad([cx-BLK,.05,cz-BLK],[cx+BLK,.05,cz-BLK],[cx+BLK,.05,cz+BLK],[cx-BLK,.05,cz+BLK],[0,1,0],pad,5);
+  if(!stunt.has(key)&&!INFRA_BLK[key])sidewalk(cx,cz);
   if(key==='0,-1'||key==='-1,0')mute=true;
   if(isInfra){if(isInfra==='tower')buildTower(cx,cz,rnd);else if(isInfra==='garage')buildGarage(cx,cz,rnd);else buildLot(cx,cz,rnd);continue}
   if(isStunt||park){
    if(park)buildPark(cx,cz,rnd);
    continue;
   }
-  const dist=Math.hypot(i,j),f=Math.max(0,1-dist/9);
-  const mode=rnd();
-  const mk=(x0,z0,x1,z1)=>{
-   let h=10+Math.pow(rnd(),2)*55;h*=(1+2.4*f);if(rnd()<.07+.12*f)h+=60+rnd()*90*(.5+f);
-   const col=pal[Math.floor(rnd()*pal.length)].map(c=>c*(.85+rnd()*.3));
-   const tier=h>48;let h1=tier?h*.68:h;
-   solid(x0,0,z0,x1,h1,z1,col,1);
-   if(tier){const ins=Math.min(6,(x1-x0)*.2);solid(x0+ins,h1,z0+ins,x1-ins,h,z1-ins,col.map(c=>c*.92),1);
-    if(rnd()<.5){const mx=(x0+x1)/2,mz=(z0+z1)/2;solid(mx-.5,h,mz-.5,mx+.5,h+10+rnd()*22,mz+.5,[.7,.7,.72],3)}}
-  };
-  if(mode<.55){const lot=36*K,g=4*K;for(const sx of [-1,1])for(const sz of [-1,1]){if(rnd()<.1)continue;
-    const x0=cx+(sx<0?-lot-g/2:g/2),z0=cz+(sz<0?-lot-g/2:g/2);const jx=rnd()*3,jz=rnd()*3;mk(x0+jx,z0+jz,x0+lot-jx*.5,z0+lot-jz*.5)}}
-  else if(mode<.85){mk(cx-34*K,cz-34*K,cx+34*K,cz+34*K)}
-  else{mk(cx-36*K,cz-36*K,cx+36*K,cz-2*K);mk(cx-36*K,cz+2*K,cx-2*K,cz+36*K);mk(cx+2*K,cz+2*K,cx+36*K,cz+36*K)}
+  const dist=Math.hypot(i,j);
+  const zone=dist<3.3?'down':(dist<6.3?'mid':(((i>=4&&j<=-3)||(i<=-5&&j>=3))?'ind':(rnd()<.3?'apt':'house')));
+  buildLotZone(cx,cz,zone,rnd);
+  if(zone!=='ind'&&zone!=='house')streetTrees(cx,cz,rnd);
   // street lamps at block corners/sides
   for(const [lx0,lz0] of [[-37,-37],[37,-37],[37,37],[-37,37],[0,-38.5],[0,38.5],[-38.5,0],[38.5,0]]){const lx=lx0*K,lz=lz0*K;
    const x=cx+lx,z=cz+lz;solid(x-.25,0,z-.25,x+.25,9,z+.25,[.25,.27,.3],3);solid(x-.9,9,z-.9,x+.9,9.4,z+.9,[1,.9,.6],3,false)}
@@ -596,11 +731,12 @@ function planeStep(dt){
  const gh2=surfaceAt(pl.pos[0],pl.pos[1],pl.pos[2],2.5,2.5)[0];
  if(pl.pos[1]<gh2+T.G){
   const sink=-pl.v[1];const uy=dot(mV(pl.R,[0,1,0]),[0,1,0]);
-  if(sink>T.sink||(uy<.55&&len(pl.v)>6)){planeCrash(pl);return}
+  if(sink>T.sink*1.8||(uy<.3&&len(pl.v)>10)){planeCrash(pl);return}
+  if(sink>T.sink*.8){cam.shake=Math.max(cam.shake,.6);feed('⚠ 거친 착륙!','bad')}
   pl.pos[1]=gh2+T.G;if(pl.v[1]<0)pl.v[1]=0;
  }
  const R2=pl.R;
- for(const loc of T.hit){const p=add(pl.pos,mV(R2,loc));if(pointInBox(p[0],p[1],p[2])){planeCrash(pl);return}}
+ for(const loc of T.hit){const p=add(pl.pos,mV(R2,[loc[0]*.88,loc[1],loc[2]*.88]));if(pointInBox(p[0],p[1],p[2])){planeCrash(pl);return}}
 }
 /* ---------- 자동 착륙 ---------- */
 const SPACE_Y=2500;
@@ -611,17 +747,17 @@ function apBtnUpd(){const b=document.getElementById('apbtn');if(!b)return;b.styl
 function apPlan(pl){
  const T=pl.T,g0=surfaceAt(pl.pos[0],pl.pos[1],pl.pos[2],2.5,2.5)[0],alt=pl.pos[1]-T.G-g0;
  let hv=[pl.v[0],0,pl.v[2]];if(len(hv)<8){const f=mV(pl.R,[0,0,1]);hv=[f[0],0,f[2]]}hv=norm(hv);
- const tg=clamp(alt/3500,.05,.09),Vt=Math.sqrt(9.8/T.liftK),Lr=clamp(Vt*Vt*.8/2.6+250,350,2600);
+ const tg=clamp(alt/3500,.05,.09),Vt=Math.sqrt(9.8/T.liftK),Lr=clamp(Vt*Vt*.55/2.6+180,260,2000);
  const Dmin=Math.max(350,alt/tg*.92);
  const rot=(h,a)=>{const c=Math.cos(a),s2=Math.sin(a);return [h[0]*c+h[2]*s2,0,-h[0]*s2+h[2]*c]};
  const clearStrip=(tp,h)=>{const gt=surfaceAt(tp[0],200,tp[2],200,200)[0];
   for(let t=-20;t<=Lr;t+=25){const x=tp[0]+h[0]*t,z=tp[2]+h[2]*t;
-   const sg=surfaceAt(x,gt+60,z,60,60)[0];if(Math.abs(sg-gt)>2.2)return false;
-   for(const lat of [-22,0,22]){const lx=x+h[2]*lat,lz=z-h[0]*lat;for(const yy of [1.5,4,8,14])if(pointInBox(lx,gt+yy,lz))return false;if(overRamp(lx,lz))return false}}
+   const sg=surfaceAt(x,gt+60,z,60,60)[0];if(Math.abs(sg-gt)>4.5)return false;
+   for(const lat of [-14,0,14]){const lx=x+h[2]*lat,lz=z-h[0]*lat;for(const yy of [3,8])if(pointInBox(lx,gt+yy,lz))return false;if(overRamp(lx,lz))return false}}
   return true};
  const clearApproach=(tp,h,D)=>{const gt=surfaceAt(tp[0],200,tp[2],200,200)[0];
   for(let s2=150;s2<=D;s2+=45){const x=pl.pos[0]+h[0]*s2,z=pl.pos[2]+h[2]*s2;const ph=gt+T.G+(D-s2)*tg;
-   for(const lat of [-14,0,14]){const lx=x+h[2]*lat,lz=z-h[0]*lat;if(ph>26?surfaceAt(lx,ph,lz,ph+100,ph+100)[0]>ph-9:(pointInBox(lx,ph,lz)||pointInBox(lx,ph+6,lz)||pointInBox(lx,gt+3,lz)))return false}}
+   for(const lat of [-7,0,7]){const lx=x+h[2]*lat,lz=z-h[0]*lat;if(ph>26?surfaceAt(lx,ph,lz,ph+100,ph+100)[0]>ph-9:(pointInBox(lx,ph,lz)||pointInBox(lx,ph+6,lz)||pointInBox(lx,gt+3,lz)))return false}}
   return true};
  for(const off of [0,.1,-.1,.2,-.2,.32,-.32,.5,-.5,.8,-.8,1.15,-1.15]){
   const h=rot(hv,off);
@@ -665,7 +801,7 @@ function apControl(pl,dt,f,x){
   AP.dbg={pit:+pit.toFixed(2),vyT:+vyT.toFixed(2),th:+th.toFixed(3),alt:Math.round(alt),s:Math.round(s),Vt:Math.round(Vt)};
  }else{
   thr=0;AP.sp=0;yw=clamp(err*1.4,-1,1)*.6;AP.t+=dt;
-  if(len(pl.v)<3.5)apOff('✅ 착륙 완료!');
+  if(len(pl.v)<5.5)apOff('✅ 착륙 완료!');
  }
  return {pit,rol,yw,thr}
 }
@@ -1155,7 +1291,7 @@ function nukeBlast(c,b){
   if(NFX.length>=10)NFX.shift();NFX.push({p:[c[0],c[1],c[2]],t:0});
  for(const pc of POL.slice())if(Math.hypot(pc.x-c[0],pc.z-c[2])<NUKE_R*1.4)destroyPolice(pc,90);
  if(b&&b.own!==net.id&&!pvpOn())return;   // PvP 꺼짐: 남의 핵폭탄 피해/보상 없음(연출만)
- const hit=dd<NUKE_R;
+ const hit=dd<NUKE_R&&!(b&&b.imm&&b.own===net.id);
  if(hit){
   if(PLN.act)planeCrash(PLN.act);
   else{const dir=norm([sp[0]-c[0]+(Math.random()-.5),0,sp[2]-c[2]+(Math.random()-.5)]),k=1-dd/NUKE_R;
@@ -1737,18 +1873,37 @@ function program(vs,fs){const p=gl.createProgram();gl.attachShader(p,shader(gl.V
 
 const COMMON=`
 const vec3 SUN=normalize(vec3(.55,.5,.42));
-vec3 skyAir(vec3 d){
-  float y=d.y;
-  vec3 hor=vec3(.98,.72,.52), top=vec3(.12,.27,.62), mid=vec3(.36,.52,.8);
-  vec3 c=mix(hor,mid,smoothstep(0.,.25,y));c=mix(c,top,smoothstep(.2,.9,y));
-  float s=max(dot(d,SUN),0.);
-  c+=vec3(1.,.55,.25)*pow(s,6.)*.45+vec3(1.,.8,.55)*pow(s,64.)*.8+vec3(1.,.95,.85)*smoothstep(.9994,.9998,s)*6.;
-  if(y<0.){c=mix(hor*.75,vec3(.14,.13,.13),smoothstep(0.,-.35,y));}
-  return c;}
-vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 uniform float uSp;uniform float uEth;
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
+float fbm2(vec2 p){return vn2(p)*.55+vn2(p*2.03+7.1)*.28+vn2(p*4.1+13.7)*.17;}
+vec3 skyAir(vec3 d){
+  float y=d.y;
+  vec3 hor=vec3(.98,.72,.52), top=vec3(.08,.22,.58), mid=vec3(.34,.52,.82);
+  vec3 c=mix(hor,mid,smoothstep(0.,.25,y));c=mix(c,top,smoothstep(.2,.9,y));
+  float s=max(dot(d,SUN),0.);
+  c+=vec3(1.,.55,.25)*pow(s,6.)*.45+vec3(1.,.8,.55)*pow(s,64.)*.8+vec3(1.,.95,.85)*smoothstep(.9994,.9998,s)*6.;
+  c=mix(c,vec3(.95,.8,.68),exp(-abs(y)*10.)*.22*(.5+.5*pow(s,2.)));
+  if(y<0.){c=mix(hor*.75,vec3(.14,.13,.13),smoothstep(0.,-.35,y));}
+  return c;}
+vec3 clouds(vec3 d,vec3 c){
+  if(d.y<.015)return c;
+  vec2 p=d.xz/(d.y+.08)*1.15;
+  float n=fbm2(p*.8);
+  float cov=smoothstep(.5,.78,n);
+  float fade=smoothstep(.015,.22,d.y);
+  float s=max(dot(d,SUN),0.);
+  vec3 lit=mix(vec3(.75,.78,.85),vec3(1.,.82,.62),pow(s,3.)*.8+.15);
+  vec3 shade=vec3(.38,.42,.55);
+  float sh=smoothstep(.4,.85,n);
+  vec3 cc=mix(lit,shade,sh*.55*(1.-pow(s,2.)*.6));
+  cc+=vec3(1.,.7,.4)*pow(s,10.)*.5*(1.-sh);
+  return mix(c,cc,cov*fade*.9);}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+vec3 grade(vec3 col){
+  col=aces(col*1.05);
+  float l=dot(col,vec3(.2126,.7152,.0722));col=max(mix(vec3(l),col,1.1),0.);
+  return pow(col,vec3(1./2.2));}
 vec3 skySpace(vec3 d){
  vec3 c=vec3(.003,.004,.01);
  vec3 q=floor(d*260.);float h=fract(sin(dot(q,vec3(12.9898,78.233,37.719)))*43758.5453);
@@ -1766,18 +1921,26 @@ vec3 skySpace(vec3 d){
    c=mix(c,col,smoothstep(1.,.985,a));}}
  return c;}
 vec3 skyCol(vec3 d){vec3 a=skyAir(d);return uSp<.001?a:mix(a,skySpace(d),uSp);}
-vec3 finish(vec3 col,float dist,vec3 dir){
-  float f=1.-exp(-pow(dist*.00115*(1.-.92*uSp),2.));
+vec3 finishH(vec3 col,float dist,vec3 dir,float camY){
+  float hy=camY+dir.y*dist*.5;
+  float hf=.55+.45*exp(-max(hy,0.)*.0035);
+  float f=1.-exp(-pow(dist*.00115*hf*(1.-.92*uSp),2.));
   vec3 fogc=mix(skyCol(normalize(vec3(dir.x,max(dir.y,0.)*.4,dir.z))),vec3(.06,.13,.28),uSp);
+  float sg=pow(max(dot(dir,SUN),0.),6.);
+  fogc+=vec3(1.,.62,.32)*sg*.18*(1.-uSp);
   col=mix(col,fogc,clamp(f,0.,1.));
-  col=aces(col*1.05);return pow(col,vec3(1./2.2));}
+  col=grade(col);
+  col+=(hash(gl_FragCoord.xy)-.5)*(1./255.);
+  return col;}
+vec3 finish(vec3 col,float dist,vec3 dir){return finishH(col,dist,dir,0.);}
 `;
 const skyP=program(`#version 300 es
 out vec2 vN;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vN=p*2.-1.;gl_Position=vec4(vN,.9999,1.);}`,
 `#version 300 es
 precision highp float;in vec2 vN;uniform vec3 uR,uU,uF;uniform vec2 uT;out vec4 o;${COMMON}
 void main(){vec3 d=normalize(uF+vN.x*uT.x*uR+vN.y*uT.y*uU);vec3 c=skyCol(d);
- c=aces(c*1.05);o=vec4(pow(c,vec3(1./2.2)),1.);}`);
+ if(uSp<.999)c=mix(clouds(d,c),c,uSp);
+ c=grade(c);c+=(hash(gl_FragCoord.xy)-.5)*(1./255.);o=vec4(c,1.);}`);
 
 const worldP=program(`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec3 aCol;layout(location=3)in vec2 aT;layout(location=4)in float aKind;
@@ -1789,63 +1952,148 @@ uniform vec3 uCam;uniform vec2 uCity;uniform vec4 uHole;out vec4 o;${COMMON}
 vec3 ground(vec3 wp){
   vec2 q=wp.xz;
   vec3 grass=mix(vec3(.12,.2,.09),vec3(.2,.26,.12),hash(floor(q*.5)));
+  grass*=.8+.4*vn2(q*.08);
   if(abs(q.x)>1010.||abs(q.y)>1010.) return grass*(.85+.3*hash(floor(q*2.)));
   vec2 sc=mod(q,120.)-60.;
-  vec3 asp=vec3(.07)+.012*hash(floor(q*9.))+.01*hash(floor(q*.7));
+  vec3 asp=vec3(.07)+.012*hash(floor(q*9.))+.01*hash(floor(q*.7))+.02*(vn2(q*.06)-.5);
   bool ix=abs(sc.x)<12.,iz=abs(sc.y)<12.;
   vec3 c=asp;
   if(!ix&&!iz) return vec3(.5);
-  // lane markings
   if(ix&&!iz){ if(abs(sc.x)<.22&&fract(q.y/9.)<.55)c=vec3(.85,.65,.1); if(abs(abs(sc.x)-10.9)<.14)c=vec3(.8);
      if(abs(abs(sc.x)-5.9)<.1&&fract(q.y/6.)<.5)c=vec3(.6);}
   if(iz&&!ix){ if(abs(sc.y)<.22&&fract(q.x/9.)<.55)c=vec3(.85,.65,.1); if(abs(abs(sc.y)-10.9)<.14)c=vec3(.8);
      if(abs(abs(sc.y)-5.9)<.1&&fract(q.x/6.)<.5)c=vec3(.6);}
-  if(ix&&iz){ float e=max(abs(sc.x),abs(sc.y)); }
-  // crosswalks
   if(ix&&abs(sc.y)>12.&&abs(sc.y)<16.5&&fract(q.x/1.9)<.52)c=vec3(.75);
   if(iz&&abs(sc.x)>12.&&abs(sc.x)<16.5&&fract(q.y/1.9)<.52)c=vec3(.75);
+  if(ix&&abs(sc.y)>17.&&abs(sc.y)<18.1&&abs(sc.x)>.6&&abs(sc.x)<10.4)c=vec3(.8);
+  if(iz&&abs(sc.x)>17.&&abs(sc.x)<18.1&&abs(sc.y)>.6&&abs(sc.y)<10.4)c=vec3(.8);
   return c;}
+vec3 roofTex(vec3 wp,vec3 base){
+  float g=hash(floor(wp.xz*2.5)),g2=vn2(wp.xz*.35);
+  return mix(base*.6,vec3(.2,.2,.21),.55)*(.7+.45*g)*(.85+.3*g2);}
+vec3 lampCol(float h){return h<.5?vec3(1.,.74,.42):(h<.8?vec3(1.,.9,.7):vec3(.7,.85,1.));}
 void main(){
-  vec3 n=normalize(vNor);vec3 wp=vPos;vec3 alb=vCol;vec3 emis=vec3(0.);float spec=0.;
+  vec3 n=normalize(vNor);vec3 wp=vPos;vec3 alb=vCol;vec3 emis=vec3(0.);float spec=0.;float rough=.7;float ao=1.;
   int k=int(vKind+.5);
   if(k==0&&uHole.z>uHole.x&&wp.x>uHole.x&&wp.x<uHole.z&&wp.z>uHole.y&&wp.z<uHole.w)discard;
   vec3 V=normalize(uCam-wp);
-  if(k==0){alb=ground(wp);n=vec3(0.,1.,0.);spec=.15;}
-  else if(k==5){vec2 f=fract(wp.xz/4.);float ln=step(f.x,.03)+step(f.y,.03);alb=vCol*(1.-.18*min(ln,1.))*(.92+.16*hash(floor(wp.xz/4.)));}
-  else if(k==1){
+  float dist=length(uCam-wp);if(wp.y>2600.)dist*=.02;
+  float ndv=clamp(dot(n,V),0.,1.);
+  float far=smoothstep(70.,240.,dist);
+  if(k==0){alb=ground(wp);n=vec3(0.,1.,0.);spec=.35;rough=.45;ndv=max(n.y*V.y,0.);}
+  else if(k==5){
+    bool grassy=vCol.g>vCol.r*1.35&&vCol.g>vCol.b*1.5;
+    if(grassy){float g1=vn2(wp.xz*.6),g2=vn2(wp.xz*3.1);alb=vCol*(.7+.55*g1)*(.85+.3*g2)*(.93+.07*step(.5,fract(wp.x/6.)));}
+    else{vec2 f=fract(wp.xz/3.);float ln=min(step(f.x,.02)+step(f.y,.02),1.)*(1.-far);
+      alb=vCol*(1.-.22*ln)*(.9+.2*hash(floor(wp.xz/3.)))*(.92+.16*vn2(wp.xz*.4));spec=.1;rough=.8;}
+  }
+  else if(k==1||k==10||k==11){
     if(abs(n.y)<.5){
       vec2 tg=vec2(-n.z,n.x);float al=dot(wp.xz,tg);
-      vec2 cell=vec2(al/3.4,wp.y/3.7);vec2 id=floor(cell),f=fract(cell);
-      float m=step(.16,f.x)*step(f.x,.84)*step(.2,f.y)*step(f.y,.82)*step(2.2,wp.y);
       float seed=hash(vec2(vCol.r*91.,vCol.g*57.+vCol.b*13.));
-      float lit=step(.72,hash(id+seed*40.));
-      float fr=pow(1.-max(dot(n,V),0.),3.);
+      float fr=pow(1.-ndv,3.);
       vec3 rf=skyCol(reflect(-V,n));
-      vec3 glass=mix(vec3(.05,.08,.12),rf*.9,.35+.5*fr);
-      vec3 win=mix(glass,vec3(1.,.78,.45)*1.25,lit);
-      float aa=clamp(max(fwidth(cell.x),fwidth(cell.y))*1.6,0.,1.);
-      alb=mix(mix(vCol,win,m),mix(vCol,vec3(.16,.2,.28)+vec3(.5,.35,.15)*.18,.5),aa);
-      emis*=0.;
-      if(lit*m>.5)emis=vec3(1.,.72,.38)*.9*(1.-aa);
-      spec=m*(1.-lit)*.6;
-      
-    }else{alb=vec3(.2,.2,.21)*(.8+.4*hash(floor(wp.xz*.7)));}
+      ao=mix(.55,1.,smoothstep(0.,16.,wp.y));
+      if(k==1){
+        vec2 cell=vec2(al/3.4,wp.y/3.7);vec2 id=floor(cell),f=fract(cell);
+        float mo=step(.12,f.x)*step(f.x,.88)*step(.16,f.y)*step(f.y,.84)*step(2.2,wp.y);
+        float mi=step(.18,f.x)*step(f.x,.82)*step(.22,f.y)*step(f.y,.78)*step(2.2,wp.y);
+        float lit=step(.72,hash(id+seed*40.));
+        vec3 glass=mix(vec3(.05,.08,.12),rf*.9,.35+.5*fr);
+        vec3 litc=lampCol(hash(id*1.7+seed*9.))*1.25;
+        vec3 win=mix(glass,litc,lit);
+        vec3 wall=vCol*(.9+.2*hash(floor(vec2(al,wp.y)*1.3)))*(1.-.1*step(f.y,.07));
+        float aa=clamp(max(fwidth(cell.x),fwidth(cell.y))*1.6,0.,1.);
+        alb=mix(wall,vec3(.12,.13,.15),mo-mi);
+        alb=mix(alb,win,mi);
+        alb=mix(alb,mix(vCol,vec3(.16,.2,.28)+vec3(.5,.35,.15)*.18,.5),aa);
+        if(lit*mi>.5)emis=litc*.9*(1.-aa);
+        spec=mi*(1.-lit)*.7;rough=.15;
+      }else if(k==10){
+        vec2 cell=vec2(al/2.4,wp.y/3.9);vec2 id=floor(cell),f=fract(cell);
+        float mull=min(step(f.x,.035)+step(.965,f.x),1.);
+        float spand=step(f.y,.3);
+        float gl=(1.-mull)*(1.-spand)*step(1.8,wp.y);
+        float lit=step(.8,hash(id+seed*40.));
+        vec3 tint=mix(vCol,vec3(.1,.2,.3),.5);
+        vec3 refl=mix(tint*.35,rf*.85,.45+.5*fr);
+        vec3 litc=lampCol(hash(id*1.3+seed*7.))*1.1;
+        vec3 win=mix(refl,litc,lit*.85);
+        vec3 solidc=mix(vCol*.55,vec3(.07,.08,.1),.4)*(.8+.4*hash(id+3.));
+        float aa=clamp(max(fwidth(cell.x),fwidth(cell.y))*1.6,0.,1.);
+        alb=mix(solidc,win,gl);
+        alb=mix(alb,mix(refl,tint*.4,.5),aa);
+        if(lit*gl>.5)emis=litc*.8*(1.-aa);
+        spec=gl*.9;rough=.08;
+      }else{
+        vec2 cell=vec2(al/3.0,wp.y/3.2);vec2 id=floor(cell),f=fract(cell);
+        vec2 bp=vec2(al/.26,wp.y/.085);bp.x+=floor(bp.y)*.5;vec2 bf=fract(bp);
+        float mort=min(step(bf.x,.07)+step(bf.y,.14),1.);
+        vec3 brick=vCol*(.78+.4*hash(floor(bp)));
+        brick=mix(brick,vec3(.48,.46,.44),mort*.8);
+        brick=mix(brick,vCol*.95,far);
+        float mo=step(.2,f.x)*step(f.x,.8)*step(.22,f.y)*step(f.y,.78)*step(.6,wp.y);
+        float mi=step(.26,f.x)*step(f.x,.74)*step(.28,f.y)*step(f.y,.72)*step(.6,wp.y);
+        float sill=step(.15,f.y)*step(f.y,.22)*step(.18,f.x)*step(f.x,.82)*step(.6,wp.y);
+        float lit=step(.62,hash(id+seed*40.));
+        vec3 litc=lampCol(hash(id*1.9+seed*5.))*1.1;
+        vec3 glass=mix(vec3(.06,.08,.1),rf*.8,.25+.45*fr);
+        vec3 win=mix(glass,litc,lit);
+        float aa=clamp(max(fwidth(cell.x),fwidth(cell.y))*1.6,0.,1.);
+        alb=mix(brick,vec3(.85,.84,.8),mo-mi);
+        alb=mix(alb,vec3(.7,.68,.64),sill);
+        alb=mix(alb,win,mi);
+        alb=mix(alb,mix(vCol*.9,vec3(.2,.22,.27),.35),aa);
+        if(lit*mi>.5)emis=litc*.8*(1.-aa);
+        spec=mi*(1.-lit)*.5;rough=.2;
+      }
+    }else{alb=roofTex(wp,vCol);if(n.y<0.)alb*=.6;rough=.9;}
+  }
+  else if(k==12){
+    if(abs(n.y)<.5){
+      vec2 tg=vec2(-n.z,n.x);float al=dot(wp.xz,tg);
+      float cw=al/3.;float id=floor(cw),fx=fract(cw);
+      float seed=hash(vec2(vCol.r*91.,vCol.g*57.+vCol.b*13.));
+      float hh=wp.y;
+      float gz=step(.55,hh)*step(hh,3.5)*step(.06,fx)*step(fx,.94);
+      vec3 rf=skyCol(reflect(-V,n));
+      float inter=hash(vec2(id,seed*50.));
+      vec3 inside=lampCol(inter)*(.5+.5*hash(vec2(id*3.1,seed)));
+      vec3 gl=mix(vec3(.04,.06,.08),rf*.7,.2+.5*pow(1.-ndv,3.));
+      alb=vCol*.55;alb=mix(alb,vCol*1.2,step(3.6,hh));
+      alb=mix(alb,gl,gz);
+      emis=inside*.55*gz*(1.-far);
+      float sg=step(3.7,hh)*step(hh,4.6)*step(.03,fx)*step(fx,.97);
+      vec3 sc=.5+.5*cos(6.28318*(hash(vec2(id,seed*70.))+vec3(0.,.33,.67)));
+      alb=mix(alb,sc*.25,sg);emis+=sc*1.3*sg*step(.35,inter);
+      ao=mix(.7,1.,smoothstep(0.,6.,hh));
+      spec=gz*.8;rough=.12;
+    }else{alb=vCol*(.8+.3*hash(floor(wp.xz)));rough=.9;}
   }
   else if(k==2){
     float s=step(.5,fract((vT.x+abs(vT.y)*.9)/3.4));
-    alb=mix(vec3(1.,.45,.04),vec3(.08,.08,.09),s);spec=.2;}
-  else if(k==3){spec=.1;}
-  else if(k==6){alb=vCol;spec=1.;emis=skyCol(reflect(-V,n))*.25;}
+    alb=mix(vec3(1.,.45,.04),vec3(.08,.08,.09),s);spec=.2;rough=.5;}
+  else if(k==3){spec=.12;rough=.6;}
+  else if(k==6){alb=vCol;spec=1.;rough=.05;emis=skyCol(reflect(-V,n))*.25;}
   else if(k==7){alb=vCol*.35;emis=vCol*1.6;}
   else if(k==9){vec2 q=wp.xz*.02;float nz=hash(floor(q))*.5+hash(floor(q*3.1))*.3+hash(floor(q*11.))*.2;alb=vec3(.55,.53,.5)*(.7+.5*nz);
    vec2 cp=floor(wp.xz/260.);vec2 cc=(cp+vec2(hash(cp),hash(cp+7.)))*260.;float cr=length(wp.xz-cc)/(30.+70.*hash(cp+3.));
    if(hash(cp+11.)>.35)alb*=mix(1.,.55,smoothstep(1.1,.8,cr))*(1.+.35*smoothstep(.8,1.05,cr)*smoothstep(1.3,1.05,cr));}
   float ndl=max(dot(n,SUN),0.);
+  float wrap=clamp((dot(n,SUN)+.3)/1.3,0.,1.);
+  float diff=mix(ndl,wrap,.3);
   vec3 hemi=mix(vec3(.2,.17,.15),vec3(.34,.44,.64),n.y*.5+.5);
-  hemi*=1.-.7*uSp;vec3 col=alb*(hemi+ndl*vec3(1.6,1.25,.95))+emis;
-  vec3 H=normalize(SUN+V);col+=pow(max(dot(n,H),0.),60.)*spec*vec3(1.4,1.1,.8);
-  float dist=length(uCam-wp);if(wp.y>2600.)dist*=.02;
-  o=vec4(finish(col,dist,-V),k==6?.38:1.);}`);
+  hemi+=vec3(.08,.06,.04)*max(-n.y,0.);
+  hemi*=1.-.7*uSp;vec3 col=alb*(hemi*ao+diff*vec3(1.6,1.25,.95))+emis;
+  vec3 H=normalize(SUN+V);float nh=max(dot(n,H),0.);
+  float ex=mix(240.,16.,rough);
+  col+=pow(nh,ex)*spec*(ex+8.)/58.*vec3(1.4,1.1,.8);
+  if(k==0){
+    float asph=1.-smoothstep(.12,.3,dot(alb,vec3(.333)));
+    vec3 rf=skyCol(reflect(-V,n));
+    col+=rf*pow(1.-ndv,5.)*.2*asph*(1.-far*.5);
+  }
+  o=vec4(finishH(col,dist,-V,uCam.y),k==6?.38:1.);}`);
 
 const carP=program(`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec3 aNor;layout(location=2)in vec2 aUV;
@@ -1857,16 +2105,20 @@ precision highp float;in vec3 vW;in vec3 vN;in vec2 vUV;uniform sampler2D uTex;u
 void main(){
   vec3 alb=pow(texture(uTex,vUV).rgb,vec3(2.2))*uTint;
   vec3 n=normalize(vN);vec3 V=normalize(uCam-vW);if(dot(n,V)<0.&&!gl_FrontFacing)n=-n;
-  float ndv=max(dot(n,V),0.);float fr=pow(1.-ndv,4.);
+  float ndv=clamp(dot(n,V),0.,1.);float fr=pow(1.-ndv,4.);
   float lum=dot(alb,vec3(.3,.59,.11));float gloss=mix(.9,.25,smoothstep(0.,.35,lum));
   vec3 R=reflect(-V,n);vec3 rf=skyCol(R);
   float ndl=max(dot(n,SUN),0.);
-  vec3 hemi=mix(vec3(.2,.17,.15),vec3(.34,.44,.64),n.y*.5+.5);
-  vec3 col=alb*(hemi*1.1+ndl*vec3(1.8,1.4,1.0));
-  col+=rf*(.05+fr*gloss*1.3);
-  col+=pow(max(dot(n,normalize(SUN+V)),0.),110.)*gloss*vec3(2.,1.6,1.2);
+  float wrap=clamp((dot(n,SUN)+.3)/1.3,0.,1.);
+  float ao=mix(.6,1.,smoothstep(-.6,.5,n.y));
+  vec3 hemi=mix(vec3(.16,.14,.13),vec3(.34,.44,.64),n.y*.5+.5);
+  vec3 col=alb*(hemi*1.15*ao+mix(ndl,wrap,.25)*vec3(1.8,1.4,1.0));
+  col+=rf*(.04+fr*gloss*1.4)*ao;
+  vec3 H=normalize(SUN+V);float nh=max(dot(n,H),0.);
+  col+=pow(nh,110.)*gloss*vec3(2.,1.6,1.2)+pow(nh,14.)*gloss*.1*vec3(1.,.85,.7);
+  col+=vec3(.25,.35,.55)*pow(1.-ndv,3.)*.08*ao;
   col+=uBoost*vec3(.05,.12,.25)*fr;
-  o=vec4(finish(col,length(uCam-vW),-V),1.);}`);
+  o=vec4(finishH(col,length(uCam-vW),-V,uCam.y),1.);}`);
 
 const shadP=program(`#version 300 es
 layout(location=0)in vec3 aPos;layout(location=1)in vec2 aQ;uniform mat4 uVP;out vec2 vQ;void main(){vQ=aQ;gl_Position=uVP*vec4(aPos,1.);}`,
@@ -2288,10 +2540,10 @@ function sfx(k){
 }
 
 /* ============================================================ GAME */
-const GAME={coins:0,needles:0,missiles:0,dev:false,pendArrest:false,wanted:0,escT:0,immune:0,lostT:0,spawnT:0,t:0};
+const GAME={coins:0,needles:0,missiles:0,nukes:0,dev:false,pendArrest:false,wanted:0,escT:0,immune:0,lostT:0,spawnT:0,t:0};
 const feedEl=$('feed'),coinEl=$('g_coin'),ndEl=$('g_nd'),msEl=$('g_ms'),wEl=$('g_wanted'),wfx=$('wantedfx');
 function feed(t,cls){const d=document.createElement('div');d.textContent=t;if(cls)d.className=cls;feedEl.appendChild(d);while(feedEl.children.length>5)feedEl.removeChild(feedEl.firstChild);setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),500)},2200)}
-function saveGame(){if(GAME.dev)return;lsSet('ts_coin',String(GAME.coins));lsSet('ts_nd',String(GAME.needles));lsSet('ts_ms',String(GAME.missiles))}
+function saveGame(){if(GAME.dev)return;lsSet('ts_coin',String(GAME.coins));lsSet('ts_nd',String(GAME.needles));lsSet('ts_ms',String(GAME.missiles));lsSet('ts_nk',String(GAME.nukes))}
 function spend(n){if(GAME.dev)return true;if(GAME.coins<n){feed('코인이 부족합니다 ('+n+'🪙 필요)');return false}GAME.coins-=n;return true}
 function wkMul(){const d=(window.__wkDay!=null)?window.__wkDay:new Date().getDay();return (d===0||d===6)?1.5:1}
 function addCoins(n,why){const wk=wkMul(),m=(GAME.wanted>0?3:1)*wk;const g=Math.round(n*m);if(!GAME.dev)GAME.coins+=g;saveGame();feed('+'+g+' 🪙  '+(why||'')+(GAME.wanted>0?'  (수배 ×3)':'')+(wk>1?'  (주말 ×1.5)':''),m>1?'w3':'');sfx('coin');return g}
@@ -2575,7 +2827,7 @@ function frameOfEntry(n){
 }
 function needleTick(dt){
  ND.cd=Math.max(0,ND.cd-dt);
- for(let i=NEEDLES.length-1;i>=0;i--){const n=NEEDLES[i];if(!frameOfEntry(n)||(performance.now()-n.born)>240000)NEEDLES.splice(i,1)}
+ for(let i=NEEDLES.length-1;i>=0;i--){const n=NEEDLES[i];if(!frameOfEntry(n)||((performance.now()-n.born)>240000&&!n.perm))NEEDLES.splice(i,1)}
  if(ND.st===0){ND.ext=0;return}
  ND.t+=dt;
  if(ND.st===1){ND.ext=Math.min(1,ND.t/.11);if(ND.t>=.11){ND.st=2;ND.t=0}}
@@ -2600,12 +2852,13 @@ function entryWorld(n){const f=frameOfEntry(n);if(!f)return null;return {p:add(f
 function detonateMine(){
  let any=false;
  for(let i=NEEDLES.length-1;i>=0;i--){const n=NEEDLES[i];if(n.owner!==net.id)continue;
+  if(n.hog){const w0=entryWorld(n);NEEDLES.splice(i,1);any=true;hogGrp(n,w0);continue}
   const w=entryWorld(n);NEEDLES.splice(i,1);any=true;if(!w)continue;
   explode(w.p,false);const npw=nz(CHT.ndPow,.1,20,1);if(npw>1.5)for(let q=0;q<Math.min(5,Math.round(npw));q++)explode(add(w.p,[(Math.random()-.5)*4,Math.random()*3,(Math.random()-.5)*4]),true);
   if(n.pc){destroyPolice(n.pc,30*npw)}
   else if(net.on)net.send('x',{k:'boom',a:net.id,id:n.id,pw:npw});
  }
- if(!any)feed('꽂혀 있는 독침이 없습니다');
+ hogFlush();if(!any)feed('꽂혀 있는 독침이 없습니다');
 }
 function onNetX(pl){
  if(pl.k==='stab'){
@@ -2630,6 +2883,30 @@ function onNetX(pl){
   const m=FM.find(q=>q.id===pl.id);if(!m)return;if(Array.isArray(pl.p)&&pl.p.length===3&&pl.p.every(v=>isFinite(+v)))m.p=pl.p.map(Number);fmBoom(m,false);
  }else if(pl.k==='nuke'){
   if(!pvpOn())return;if(!Array.isArray(pl.p)||pl.p.length!==3||pl.p.some(v=>!isFinite(+v)))return;applyNuke(pl.p.map(Number),pl.pw);
+ }else if(pl.k==='pun'){
+  if(!isMainDevRemote(pl.a)||typeof pl.to!=='string')return;
+  const kind=pl.kind==='mis'?'mis':(pl.kind==='hog'?'hog':'');if(!kind)return;
+  const msg=cleanTxt(pl.msg||'').slice(0,60),q=!!pl.q;
+  if(pl.to===net.id)punStart(kind,msg,pl.a,!!pl.db,q);
+  if(kind==='hog'){const sd=nz(pl.id,1,2147483647,1);setTimeout(()=>hogAdd(pl.to,pl.a,sd),(msg&&!q)?3050:0)}
+ }else if(pl.k==='prel'){
+  if(!isMainDevRemote(pl.a)||typeof pl.to!=='string')return;
+  hogRemove(pl.to);if(pl.to===net.id)punClear(true);
+ }else if(pl.k==='hboom'){
+  if(!isMainDevRemote(pl.a))return;
+  const pos=[];for(let i=NEEDLES.length-1;i>=0;i--){const n=NEEDLES[i];if(n.hog&&n.hog===pl.hid&&n.vid===pl.v){const w=entryWorld(n);if(w)pos.push(w.p);NEEDLES.splice(i,1)}}
+  hogBlastFx(pos);if(pl.v===net.id)hogKnock();
+ }else if(pl.k==='gft'){
+  if(!isMainDevRemote(pl.a)||pl.to!==net.id)return;
+  giftStart(Math.floor(nz(pl.n,1,20,1)),cleanTxt(pl.msg||'').slice(0,60));
+ }else if(pl.k==='pn'){
+  const okv=a=>Array.isArray(a)&&a.length===3&&a.every(v=>isFinite(+v));
+  if(!okv(pl.p)||!okv(pl.d)||typeof pl.id!=='string'||PN.length>20||PN.some(q=>q.id===pl.id))return;
+  PN.push({id:String(pl.id).slice(0,40),own:pl.a,loc:false,p:pl.p.map(Number),d:norm(pl.d.map(Number)),sp:nz(pl.s,20,200,60),t:0});
+ }else if(pl.k==='pnend'){
+  if(!Array.isArray(pl.p)||pl.p.length!==3||pl.p.some(v=>!isFinite(+v)))return;
+  const i=PN.findIndex(q=>q.id===pl.id);if(i>=0)PN.splice(i,1);
+  nukeBlast(pl.p.map(Number),{own:pl.a,zone:false,rain:false});
  }else if(pl.k==='boom'){
   const i=NEEDLES.findIndex(n=>n.id===pl.id);if(i<0)return;const n=NEEDLES[i];const w=entryWorld(n);NEEDLES.splice(i,1);if(!w)return;
   explode(w.p,false);
@@ -2702,21 +2979,22 @@ function misBoom(m){
  const c=m.p;const pw=m.pw||1,rs=Math.sqrt(pw);explode(c,true);cam.shake=Math.max(cam.shake,.4);
  if(pw>1.5)for(let i=0;i<Math.min(6,Math.round(pw));i++)explode(add(c,[(Math.random()-.5)*8*rs,Math.random()*4,(Math.random()-.5)*8*rs]),true);
  for(const pc of POL.slice()){if(Math.hypot(pc.x-c[0],pc.z-c[2])<9*rs&&Math.abs(pc.y-c[1])<8*rs)destroyPolice(pc,90)}
- if(pvpOn())for(const [id,r] of net.remotes){if(Math.hypot(r.rp[0]-c[0],r.rp[1]-c[1],r.rp[2]-c[2])<9*rs&&net.on){net.send('x',{k:'mhit',a:net.id,v:id,pw});if(CHT.onHit)try{CHT.onHit('mis',id)}catch(e){}}}
+ if(pvpOn()&&!m.pun)for(const [id,r] of net.remotes){if(Math.hypot(r.rp[0]-c[0],r.rp[1]-c[1],r.rp[2]-c[2])<9*rs&&net.on){net.send('x',{k:'mhit',a:net.id,v:id,pw});if(CHT.onHit)try{CHT.onHit('mis',id)}catch(e){}}}
  const dd=Math.hypot(car.pos[0]-c[0],car.pos[1]-c[1],car.pos[2]-c[2]);
- if(dd<7*rs&&!GAME.dev&&!m.noSelf){const k=3*(1-dd/(7*rs))*pw;car.v=add(car.v,[(Math.random()-.5)*32*k,30*k,(Math.random()-.5)*32*k]);car.w=add(car.w,[(Math.random()-.5)*16*k,(Math.random()-.5)*12*k,(Math.random()-.5)*16*k])}
+ if(m.pun&&PLN.act){if(len(sub(PLN.act.pos,c))<14){feed('🎯 추적 미사일에 격추!','bad');planeCrash(PLN.act)}return}
+ if(dd<7*rs&&(!GAME.dev||m.pun)&&!m.noSelf){const k=3*(1-dd/(7*rs))*pw;car.v=add(car.v,[(Math.random()-.5)*32*k,30*k,(Math.random()-.5)*32*k]);car.w=add(car.w,[(Math.random()-.5)*16*k,(Math.random()-.5)*12*k,(Math.random()-.5)*16*k])}
 }
 function missileTick(dt){
  for(let i=MIS.length-1;i>=0;i--){const m=MIS[i];m.t+=dt;
   if(!m.tg||(m.tg.pc&&POL.indexOf(m.tg.pc)<0)||(m.tg.vid&&!net.remotes.has(m.tg.vid))){
    m.tg=null;let best=380;for(const tg of misTargets()){const p=tg.p;const q=sub(p,m.p);const dd=len(q);if(dd<best&&(m.t>.5||dot(norm(q),m.d)>.2)){best=dd;m.tg=tg}}}
-  if(m.tg&&m.t>.18){const want=norm(sub(m.tg.p,m.p));const ang=Math.acos(clamp(dot(m.d,want),-1,1));const k=Math.min(1,(2.6*dt)/Math.max(ang,1e-3));m.d=norm(add(mul(m.d,1-k),mul(want,k)))}
-  m.sp=Math.min(95,m.sp+55*dt);
+  if(m.tg&&m.t>.18){const want=norm(sub(m.tg.p,m.p));const ang=Math.acos(clamp(dot(m.d,want),-1,1));const k=Math.min(1,((m.pun?4.2:2.6)*dt)/Math.max(ang,1e-3));m.d=norm(add(mul(m.d,1-k),mul(want,k)))}
+  m.sp=Math.min(m.pun?150:95,m.sp+55*dt);
   m.p=add(m.p,mul(m.d,m.sp*dt));
   emit(m.p.slice(),add(mul(m.d,-12),[(Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2]),.5,.5+Math.random()*.3,Math.random()<.5?0:1);
   let hit=false;
-  if(m.p[1]<.3||(!m.gh&&pointInBox(m.p[0],m.p[1],m.p[2]))||m.t>9)hit=true;
-  if(!hit)for(const tg of misTargets()){if(len(sub(tg.p,m.p))<3.2){hit=true;break}}
+  if(m.p[1]<.3||(!m.gh&&pointInBox(m.p[0],m.p[1],m.p[2]))||m.t>(m.pun?30:9))hit=true;
+  if(!hit&&m.pun){if(len(sub(PUNTG.p,m.p))<3.4)hit=true}else if(!hit)for(const tg of misTargets()){if(len(sub(tg.p,m.p))<3.2){hit=true;break}}
   if(hit){MIS.splice(i,1);misBoom(m)}
  }
 }
@@ -2728,8 +3006,8 @@ function drawMissiles(s,t){
 const dynSink=mkSink(60000),dynO=mkVAO();
 function gameTick(dtf){
  GAME.t+=dtf;
- breakTick(dtf);debTick(dtf);policeTick(dtf);needleTick(dtf);missileTick(dtf);fmTick(dtf);nbTick(dtf);planeTick(dtf);jumpTick(dtf);spaceTick(dtf);
- coinEl.textContent=GAME.dev?'∞':GAME.coins;ndEl.textContent=GAME.needles;msEl.textContent=GAME.missiles;
+ breakTick(dtf);debTick(dtf);policeTick(dtf);needleTick(dtf);missileTick(dtf);punTick(dtf);pnTick(dtf);fmTick(dtf);nbTick(dtf);planeTick(dtf);jumpTick(dtf);spaceTick(dtf);
+ coinEl.textContent=GAME.dev?'∞':GAME.coins;ndEl.textContent=GAME.needles;msEl.textContent=GAME.missiles;{const nkE=$('g_nk');if(nkE)nkE.textContent=GAME.nukes}
  wEl.textContent=GAME.wanted>0?('🚨 '+'★'.repeat(GAME.wanted)+'☆'.repeat(5-GAME.wanted)+'  ×3'):'';
  wfx.className=GAME.wanted>0?'on':'';
 }
@@ -2745,7 +3023,7 @@ function drawGame(vp){
   // station beacon
   const ph=(t*5)%1<.5;dbox(s,[-4,14.4,-100],I3,[1.2,.4,.6],ph?[1,.05,.05]:[.2,.02,.02],7);dbox(s,[4,14.4,-100],I3,[1.2,.4,.6],ph?[.05,.1,.2]:[.1,.3,1],7);
  }
- drawPlanes(s,t);drawNeedles(s,t);drawMissiles(s,t);drawFM(s,t);drawNB(s,t);drawSpace(s,t);
+ drawPlanes(s,t);drawNeedles(s,t);drawMissiles(s,t);drawFM(s,t);drawNB(s,t);drawPN(s,t);drawSpace(s,t);
  for(const d of deb){dbox(s,d.p,quatToMat(quatFromAxisAngle(d.ax,d.ang)),[d.s,d.s,d.s],d.col,3)}
  upSink(dynO,s);
  if(dynO.n){gl.bindVertexArray(dynO.vao);gl.drawArrays(gl.TRIANGLES,0,dynO.n)}
@@ -2874,6 +3152,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyG')detonateMine();
  if(e.code==='KeyN')buyMissiles();
  if(e.code==='KeyT'){if(PLN.act){if(PLN.act.T.bomb)dropNuke();else fireFM()}else fireMissile()}
+ if(e.code==='KeyU')firePNuke();
  if(e.code==='KeyM'){muted=!muted;toast(muted?'소리 끔':'소리 켬')}
 });
 addEventListener('keyup',e=>{keys[e.code]=false;
@@ -2896,7 +3175,7 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
   ['KeyB','🛒','B','sm','right:12px;bottom:218px',0],['KeyN','🛒','N','sm','right:62px;bottom:218px',0],
   ['KeyC','🎥','C','sm','right:112px;bottom:218px',0],['KeyX','🧗','X','sm','right:162px;bottom:218px',0],
   ['KeyR','🏠','R','sm','right:162px;bottom:174px',0],['KeyF','↩','F','sm','right:212px;bottom:174px',0],
-  ['KeyM','🔇','M','sm','right:212px;bottom:218px',0],['Digit1','✈','1','sm','left:12px;bottom:138px',0],['Digit2','⚾','2','sm','left:64px;bottom:138px',0],['Digit3','🏁','3','sm','left:116px;bottom:138px',0],['Digit4','🚔','4','sm','left:168px;bottom:138px',0],['Digit7','👻','7','sm','left:220px;bottom:138px',1],
+  ['KeyM','🔇','M','sm','right:212px;bottom:218px',0],['KeyU','☢','U','sm','right:162px;bottom:130px',0],['Digit1','✈','1','sm','left:12px;bottom:138px',0],['Digit2','⚾','2','sm','left:64px;bottom:138px',0],['Digit3','🏁','3','sm','left:116px;bottom:138px',0],['Digit4','🚔','4','sm','left:168px;bottom:138px',0],['Digit7','👻','7','sm','left:220px;bottom:138px',1],
   ['CHAT','💬','','sm','left:116px;bottom:92px',0]];
  for(const [code,ic,lb,sz,pos,hold] of L){
   const b=document.createElement('div');b.className='b '+sz;b.style.cssText=pos;b.innerHTML=ic+(lb?'<small>'+lb+'</small>':'');tc.appendChild(b);
@@ -2991,8 +3270,8 @@ function devGive(){
 }
 function bindDev(){
  $('d_sql').value=devSql();$('d_to').addEventListener('mousedown',devRefresh);$('d_to').addEventListener('focus',devRefresh);
- $('d_rain').addEventListener('click',devRain);document.querySelectorAll('.d_sm').forEach(b=>b.addEventListener('click',()=>devSummon(b.dataset.t)));$('d_give').addEventListener('click',devGive);$('d_chk').addEventListener('click',devCheck);$('d_pvp').addEventListener('change',devPvp);try{if(localStorage.getItem('ts_pvpoff')==='1'){$('d_pvp').checked=false}}catch(e){}$('d_post').addEventListener('click',postAnn);
- for(const id of ['d_amt','d_ann'])$(id).addEventListener('keydown',e=>e.stopPropagation());
+ $('d_rain').addEventListener('click',devRain);document.querySelectorAll('.d_sm').forEach(b=>b.addEventListener('click',()=>devSummon(b.dataset.t)));$('d_give').addEventListener('click',devGive);$('d_chk').addEventListener('click',devCheck);$('d_pvp').addEventListener('change',devPvp);try{if(localStorage.getItem('ts_pvpoff')==='1'){$('d_pvp').checked=false}}catch(e){}$('d_post').addEventListener('click',postAnn);punBind();
+ for(const id of ['d_amt','d_ann','d_pm','d_pnk'])$(id).addEventListener('keydown',e=>e.stopPropagation());
  $('ann_ok').addEventListener('click',annDone);
  addEventListener('keydown',e=>{if(annOpen&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();annDone()}},true);
  if(lsGet('ts_ann_b')!=='b:'+UPDATE_NOTE.id)showAnn(UPDATE_NOTE.text,'b:'+UPDATE_NOTE.id);
@@ -3002,6 +3281,202 @@ function bindColor(){bindHelp();bindDev();mkApBtn();const el=$('n_col'),rs=$('n_
  el.addEventListener('input',()=>{MYCOL=el.value;try{localStorage.setItem('ts_col',MYCOL)}catch(e){}if(net.on)sendState()});
  rs.addEventListener('click',()=>{MYCOL=null;try{localStorage.removeItem('ts_col')}catch(e){}el.value='#ffffff';if(net.on)sendState()})}
 function tintFor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;const s=.5,v=1,f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return [f(5),f(3),f(1)]}
+/* ============================================================ 개발자 전용: 벌 / 선물 (psj_1128개발자 한정) */
+const isMainDev=()=>!!(GAME.dev&&net.user&&String(net.user).normalize('NFC')===DEV_IDS[0]);
+function isMainDevRemote(id){const r=net.remotes.get(id);return !!r&&String(r.name).normalize('NFC')===DEV_IDS[0]}
+const nameKey=n=>String(n||'').normalize('NFC');
+const newSeed=()=>Math.floor(Math.random()*2147483000)+1;
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+let PUNL={};try{PUNL=JSON.parse(lsGet('ts_punl')||'{}')||{}}catch(e){PUNL={}}   // 개발자 쪽 벌 명단 (닉네임 → 벌)
+const punSave=()=>lsSet('ts_punl',JSON.stringify(PUNL));
+let PUNISH=null;                                    // 내가(피해자) 받고 있는 벌
+const PUNTG={get p(){const q=selfPos();return [q[0],q[1]+.8,q[2]]}};
+
+/* --- 메시지: 검은 바탕 + 빨간 글씨 3초 --- */
+function punShow(t){
+ let el=document.getElementById('punmsg');if(el)el.remove();
+ el=document.createElement('div');el.id='punmsg';
+ el.style.cssText='position:fixed;inset:0;z-index:95;background:#000;color:#f00;display:flex;align-items:center;justify-content:center;text-align:center;padding:5vmin;font:900 clamp(28px,7vw,76px)/1.25 "Malgun Gothic",sans-serif;text-shadow:0 0 18px #f00;pointer-events:none;transition:opacity .35s;word-break:keep-all';
+ el.textContent=t;document.body.appendChild(el);
+ setTimeout(()=>{el.style.opacity=0},2650);setTimeout(()=>el.remove(),3000);
+}
+
+/* --- 고슴도치: 독침 100개 (기존 독침과 동일, 개발자가 G 로 폭파) --- */
+const HOG_N=100,HG=new Map();
+function hogCount(vid){let c=0;for(const n of NEEDLES)if(n.hog&&n.vid===vid)c++;return c}
+function hogRemove(vid){for(let i=NEEDLES.length-1;i>=0;i--)if(NEEDLES[i].hog&&NEEDLES[i].vid===vid)NEEDLES.splice(i,1)}
+function hogAdd(vid,owner,seed){
+ hogRemove(vid);const R=rng(seed),h=[1.0,.8,2.5];
+ const fa=[h[1]*h[2],h[1]*h[2],h[0]*h[2],h[0]*h[1],h[0]*h[1]],tot=fa.reduce((a,b)=>a+b,0);
+ const NR=[[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1]];
+ for(let i=0;i<HOG_N;i++){
+  let r=R()*tot,f=0;while(f<4&&r>fa[f]){r-=fa[f];f++}
+  const nrm=NR[f];const off=[(R()*2-1)*h[0],(R()*2-1)*h[1],(R()*2-1)*h[2]];
+  if(nrm[0])off[0]=nrm[0]*h[0];else if(nrm[1])off[1]=h[1];else off[2]=nrm[2]*h[2];
+  const dl=norm([-nrm[0]+(R()-.5)*.6,-nrm[1]+(R()-.5)*.6,-nrm[2]+(R()-.5)*.6]);
+  NEEDLES.push({id:'hog'+seed+'-'+i,owner,vid,off,dl,born:performance.now(),perm:true,hog:seed});
+ }
+}
+function hogGrp(n,w){const k=n.vid+'|'+n.hog;let g=HG.get(k);if(!g){g={vid:n.vid,hog:n.hog,pos:[]};HG.set(k,g)}if(w&&g.pos.length<400)g.pos.push(w.p)}
+function hogBlastFx(pos){const st=Math.max(1,Math.floor(pos.length/22));for(let i=0;i<pos.length;i+=st)explode(pos[i],false)}
+function hogKnock(){
+ if(PLN.act){feed('💥 고슴도치 독침 폭발! 격추!','bad');planeCrash(PLN.act);return}
+ car.v=add(car.v,[(Math.random()-.5)*70,60,(Math.random()-.5)*70]);car.w=add(car.w,[(Math.random()-.5)*40,(Math.random()-.5)*30,(Math.random()-.5)*40]);car.hitT=.6;cam.shake=Math.max(cam.shake,1.2);feed('💥 고슴도치 독침 폭발!','bad')}
+function hogFlush(){
+ for(const g of HG.values()){
+  hogBlastFx(g.pos);
+  if(g.vid===net.id)hogKnock();else if(net.on&&net.send)net.send('x',{k:'hboom',a:net.id,v:g.vid,hid:g.hog});
+  const nm=g.vid===net.id?net.name:((net.remotes.get(g.vid)||{}).name||''),key=nameKey(nm),e=PUNL[key];
+  if(e&&e.kind==='hog'){const vid=g.vid;setTimeout(()=>{const q=PUNL[key];if(!q||q.kind!=='hog')return;if(vid===net.id)hogAdd(net.id,net.id,newSeed());else if(net.remotes.has(vid))sendPun(vid,'hog',q.msg,true,!!q.db)},3000)}   // 벌이 안 풀렸으면 3초 뒤 다시 꽂힘
+ }
+ HG.clear();
+}
+
+/* --- 벌 시작 / 해제 / 매 프레임 --- */
+function punStart(kind,msg,by,db,quiet){
+ if(PUNISH&&PUNISH.kind===kind){if(by)PUNISH.by=by;if(db)PUNISH.db=true;return}
+ punClear(false);
+ PUNISH={kind,msg:msg||'',by,db:!!db,started:false,delay:(msg&&!quiet)?3.05:0,acc:0,nn:0,poll:0};
+ if(msg&&!quiet)punShow(msg);
+}
+function punClear(say){
+ const was=PUNISH;PUNISH=null;
+ for(let i=MIS.length-1;i>=0;i--)if(MIS[i].pun)MIS.splice(i,1);
+ hogRemove(net.id);
+ if(was&&say)feed('🔓 벌이 풀렸습니다');
+}
+function punSpawnMis(){
+ const sp=selfPos(),a=Math.random()*6.2832,r=28+Math.random()*45,h=3+Math.random()*22;
+ const p=[sp[0]+Math.cos(a)*r,sp[1]+h,sp[2]+Math.sin(a)*r];
+ const d=norm(sub([sp[0],sp[1]+.8,sp[2]],p));
+ MIS.push({p,d,sp:45,t:.2,tg:PUNTG,pw:1,gh:true,pun:true});
+}
+function punTick(dt){
+ const P=PUNISH;if(!P)return;
+ if(!P.started){P.delay-=dt;if(P.delay>0)return;P.started=true}
+ if(P.kind==='mis'){
+  P.acc+=dt*4;let n=0;                                   // 5초에 20발
+  while(P.acc>=1&&n<8){P.acc-=1;n++;if(MIS.length<150)punSpawnMis()}
+  if(P.acc>8)P.acc=0;
+ }else if(P.kind==='hog'){
+  if(hogCount(net.id))P.nn=0;else{P.nn+=dt;if(P.nn>4.5){P.nn=0;hogAdd(net.id,'sys',newSeed())}}
+ }
+ if(P.db){P.poll+=dt;if(P.poll>20){P.poll=0;punPoll()}}
+}
+async function fetchPun(){
+ const me=PUNL[nameKey(net.name)];
+ if(isMainDev()&&me){punStart(me.kind,me.msg,net.id,!!me.db,false);if(me.kind==='hog')setTimeout(()=>hogAdd(net.id,net.id,newSeed()),me.msg?3050:0)}
+ if(net.mode!=='supabase')return;
+ try{const c=await sbClient();
+  if(isMainDev()){const r=await c.from('punishments').select('name,kind,msg');if(!r.error&&r.data){for(const x of r.data)PUNL[nameKey(x.name)]={kind:x.kind,msg:x.msg||'',db:true};punSave();punList()}}
+  const r=await c.from('punishments').select('kind,msg').eq('name',nameKey(net.name)).limit(1);
+  if(r.error||!r.data||!r.data.length)return;const x=r.data[0];
+  if(x.kind==='mis'||x.kind==='hog')punStart(x.kind,cleanTxt(x.msg||'').slice(0,60),null,true,false);
+ }catch(e){}
+}
+async function punPoll(){
+ if(net.mode!=='supabase'||!PUNISH||!PUNISH.db)return;
+ try{const c=await sbClient();const r=await c.from('punishments').select('kind').eq('name',nameKey(net.name)).limit(1);
+  if(!r.error&&r.data&&!r.data.length&&PUNISH&&PUNISH.db)punClear(true)}catch(e){}
+}
+function sendPun(to,kind,msg,quiet,db){
+ const seed=newSeed();
+ if(net.on&&net.send)net.send('x',{k:'pun',a:net.id,to,kind,msg:msg||'',id:seed,q:quiet?1:0,db:db?1:0});
+ if(kind==='hog')setTimeout(()=>hogAdd(to,net.id,seed),(msg&&!quiet)?3050:0);
+}
+function punOnJoin(id,name){
+ if(!isMainDev()||!net.on)return;const key=nameKey(name),e=PUNL[key];if(!e)return;
+ setTimeout(()=>{const q=PUNL[key];if(q&&net.remotes.has(id))sendPun(id,q.kind,q.msg,false,!!q.db)},1800);
+}
+
+/* --- 선물: 휴대용 핵폭탄 (인벤토리 → U 로 발사) --- */
+const PN=[];let pnSeq=0;
+function giftStart(n,msg){
+ if(msg)punShow(msg);
+ setTimeout(()=>{GAME.nukes+=n;saveGame();feed('☢ 휴대용 핵폭탄 '+n+'개 획득! (U 키로 발사)','w3');toast('☢ 휴대용 핵폭탄 +'+n);sfx('coin')},msg?3050:0);
+}
+function firePNuke(){
+ if(PLN.act){feed('☢ 휴대용 핵폭탄은 자동차에서만 발사할 수 있습니다');return}
+ if(GAME.nukes<=0){feed('☢ 휴대용 핵폭탄이 없습니다');return}
+ if(PN.some(q=>q.loc)){feed('☢ 이미 발사한 핵폭탄이 날아가는 중입니다');return}
+ GAME.nukes--;saveGame();
+ const f=mV(car.R,[0,0,1]),d=norm(add(f,[0,.18,0]));
+ const m={id:net.id+'-pn'+(++pnSeq),own:net.id,loc:true,p:add(car.pos,add(mul(f,3),[0,.6,0])),d,sp:Math.max(45,dot(car.v,f)+30),t:0};
+ PN.push(m);sfx('push');sfx('hiss');feed('☢ 휴대용 핵폭탄 발사! ('+GAME.nukes+'개 남음)');
+ if(net.on&&net.send)net.send('x',{k:'pn',id:m.id,a:net.id,p:m.p.map(r2),d:m.d.map(r3),s:r2(m.sp)});
+}
+function pnBlast(c,id){
+ nukeBlast(c,{own:net.id,imm:true,zone:false,rain:false});   // 발사자는 면역
+ if(net.on&&net.send)net.send('x',{k:'pnend',id,a:net.id,p:c.map(r2)});
+}
+function pnTick(dt){
+ for(let i=PN.length-1;i>=0;i--){const m=PN[i];m.t+=dt;m.sp=Math.min(120,m.sp+45*dt);m.p=add(m.p,mul(m.d,m.sp*dt));
+  emit(m.p.slice(),add(mul(m.d,-14),[(Math.random()-.5)*3,(Math.random()-.5)*3,(Math.random()-.5)*3]),.7,.9+Math.random()*.5,Math.random()<.5?0:1);
+  if(!m.loc){if(m.t>16)PN.splice(i,1);continue}
+  let hit=m.p[1]<.3||m.t>14||(m.t>.45&&pointInBox(m.p[0],m.p[1],m.p[2]));
+  if(!hit&&m.t>.45)for(const tg of misTargets()){if(len(sub(tg.p,m.p))<7){hit=true;break}}
+  if(hit){PN.splice(i,1);pnBlast(m.p.slice(),m.id)}
+ }
+}
+function drawPN(s,t){
+ for(const m of PN){const R=basisFromDir(m.d);
+  dbox(s,m.p,R,[.28,.28,1.5],[.32,.36,.3],3);dbox(s,add(m.p,mul(m.d,1.55)),R,[.2,.2,.3],[1,.85,.1],7);
+  dbox(s,add(m.p,mul(m.d,-1.6)),R,[.22,.22,.5+Math.random()*.3],[1,.55,.15],7);dbox(s,m.p,R,[.5,.04,.5],[.2,.25,.2],3)}
+}
+
+/* --- 개발자 패널 동작 --- */
+function punSql(){const m=emailOf(DEV_IDS[0]);return "create table if not exists public.punishments(\n name text primary key,\n kind text not null,\n msg text,\n updated_at timestamptz default now());\nalter table public.punishments enable row level security;\ndrop policy if exists \"pun read\" on public.punishments;\ncreate policy \"pun read\" on public.punishments for select using (true);\ndrop policy if exists \"pun dev write\" on public.punishments;\ncreate policy \"pun dev write\" on public.punishments for all to authenticated\n using ((auth.jwt()->>'email')='"+m+"') with check ((auth.jwt()->>'email')='"+m+"');"}
+function punPanel(){const el=$('d_pun');if(el)el.style.display=isMainDev()?'':'none'}
+function punRefresh(){const sel=$('d_pt'),cur=sel.value;sel.innerHTML='<option value="">— 대상 선택 —</option><option value="__self">나 자신 (개발자)</option>';for(const [id,r] of net.remotes){const o=document.createElement('option');o.value=id;o.textContent=r.name;sel.appendChild(o)}if([...sel.options].some(o=>o.value===cur))sel.value=cur}
+function punTarget(){
+ const v=$('d_pt').value;if(!v){setNetMsg('대상을 선택하세요');return null}
+ if(v==='__self')return {id:net.id,name:net.name,self:true};
+ const r=net.remotes.get(v);if(!r){setNetMsg('그 플레이어가 나갔습니다');return null}return {id:v,name:r.name,self:false}
+}
+async function punDb(op,key,kind,msg){
+ if(net.mode!=='supabase')return false;
+ try{const c=await sbClient();const r=op==='del'?await c.from('punishments').delete().eq('name',key):await c.from('punishments').upsert({name:key,kind,msg:msg||'',updated_at:new Date().toISOString()});if(r.error)throw r.error;return true}
+ catch(e){setNetMsg('벌 영구 저장 실패 — 이 브라우저에만 기록됨 ('+(e.message||e)+') · 벌 SQL을 Supabase에서 실행했는지 확인');return false}
+}
+function punList(){
+ const el=$('d_plist');if(!el)return;el.textContent='';const ks=Object.keys(PUNL);
+ if(!ks.length){el.textContent='현재 벌 받는 사람 없음';return}
+ for(const k of ks){const row=document.createElement('div');row.style.cssText='display:flex;gap:6px;align-items:center';
+  const sp=document.createElement('span');sp.style.flex='1';sp.textContent=(PUNL[k].kind==='mis'?'🎯 ':'🦔 ')+k+(PUNL[k].msg?' — '+PUNL[k].msg:'');
+  const b=document.createElement('button');b.textContent='풀기';b.addEventListener('click',()=>devRelease(k));row.appendChild(sp);row.appendChild(b);el.appendChild(row)}
+}
+async function devPunish(kind){
+ if(!isMainDev()||!net.on){setNetMsg('psj_1128개발자 로그인 + 온라인 접속 상태에서만 사용할 수 있습니다');return}
+ const t=punTarget();if(!t)return;const msg=cleanTxt($('d_pm').value.trim()).slice(0,60),key=nameKey(t.name);
+ const ok=await punDb('set',key,kind,msg);
+ PUNL[key]={kind,msg,db:ok};punSave();punList();
+ if(t.self){
+  const sd=newSeed();punStart(kind,msg,net.id,ok,false);
+  if(kind==='hog')setTimeout(()=>hogAdd(net.id,net.id,sd),msg?3050:0);
+  if(net.on&&net.send)net.send('x',{k:'pun',a:net.id,to:net.id,kind,msg,id:sd,q:0,db:ok?1:0});
+ }else sendPun(t.id,kind,msg,false,ok);
+ feed('🎭 '+t.name+' 에게 '+(kind==='mis'?'🎯 추적 미사일':'🦔 고슴도치')+' 벌');
+}
+function devGift(){
+ if(!isMainDev()||!net.on){setNetMsg('psj_1128개발자 로그인 + 온라인 접속 상태에서만 사용할 수 있습니다');return}
+ const t=punTarget();if(!t)return;const msg=cleanTxt($('d_pm').value.trim()).slice(0,60);
+ const n=Math.max(1,Math.min(20,Math.floor(+$('d_pnk').value||1)));
+ if(t.self)giftStart(n,msg);else if(net.send)net.send('x',{k:'gft',a:net.id,to:t.id,n,msg});
+ feed('🎁 '+t.name+' 에게 휴대용 핵폭탄 '+n+'개 선물');
+}
+function devRelease(key){
+ if(!isMainDev())return;key=nameKey(key);
+ for(const [id,r] of net.remotes)if(nameKey(r.name)===key&&net.on&&net.send)net.send('x',{k:'prel',a:net.id,to:id});
+ if(key===nameKey(net.name)){punClear(true);if(net.on&&net.send)net.send('x',{k:'prel',a:net.id,to:net.id})}
+ delete PUNL[key];punSave();punList();punDb('del',key);feed('🔓 '+key+' 벌 해제');
+}
+function punBind(){
+ $('d_sql2').value=punSql();$('d_pt').addEventListener('mousedown',punRefresh);$('d_pt').addEventListener('focus',punRefresh);
+ $('d_pmis').addEventListener('click',()=>devPunish('mis'));$('d_phog').addEventListener('click',()=>devPunish('hog'));
+ $('d_pgift').addEventListener('click',devGift);$('d_prel').addEventListener('click',()=>{const t=punTarget();if(t)devRelease(t.name)});
+ punList();punPanel();
+}
+
 function dispatch(ev,pl){
  if(!pl)return;
  if(ev==='s')onRemoteState(pl);
@@ -3016,10 +3491,10 @@ function dispatch(ev,pl){
 }
 function onRemoteState(p){
  if(!p||p.i===net.id||!Array.isArray(p.p)||!Array.isArray(p.q))return;
- let r=net.remotes.get(p.i);
+ let r=net.remotes.get(p.i);const isNewR=!r;
  if(!r){const tag=document.createElement('div');tag.className='tag';$('tags').appendChild(tag);
   r={name:'',p:p.p.slice(),rp:p.p.slice(),q:p.q.slice(),rq:p.q.slice(),v:[0,0,0],b:0,tint:tintFor(p.i),tag,last:0};net.remotes.set(p.i,r);chatAdd('',cleanTxt(p.n||'?')+' 님이 입장했습니다',true)}
- r.name=cleanTxt(p.n||'?').slice(0,16);r.tag.textContent=r.name;
+ r.name=cleanTxt(p.n||'?').slice(0,16);r.tag.textContent=r.name;if(isNewR)punOnJoin(p.i,r.name);
  r.p=p.p;r.q=p.q;r.v=p.v||[0,0,0];r.b=p.b?1:0;r.pl=(Number.isInteger(p.pl)&&p.pl>=0&&p.pl<PLN.list.length)?p.pl:-1;r.n=p.e||0;r.z=nz(p.z,.2,12,1);r.am=Number.isInteger(p.am)?clamp(p.am,0,6):6;r.th=nz(p.th,0,10,0)/10;if(typeof p.c==='string'&&/^#[0-9a-f]{6}$/i.test(p.c))r.tint=hexTint(p.c);else r.tint=tintFor(p.i);r.last=performance.now();
 }
 function removeRemote(id,say){const r=net.remotes.get(id);if(!r)return;r.tag.remove();net.remotes.delete(id);if(say)chatAdd('',r.name+' 님이 나갔습니다',true)}
@@ -3039,7 +3514,7 @@ async function authDo(kind){
   const r=kind==='up'?await c.auth.signUp({email,password:pw,options:{data:{name:id}}}):await c.auth.signInWithPassword({email,password:pw});
   if(r.error)throw r.error;
   if(!r.data.session){setNetMsg('가입 완료. 바로 로그인되지 않으면 Supabase에서 Confirm email을 꺼 주세요');return}
-  net.user=id;if(isDevId(id)){GAME.dev=true;$('devp').style.display='';feed('🛠 개발자 계정 로그인 — 코인 무한')}else{GAME.dev=false;$('devp').style.display='none'}$('n_name').value=id;$('n_name').readOnly=true;setNetMsg('로그인됨: '+id);lsSet('cs_id',id);
+  net.user=id;if(isDevId(id)){GAME.dev=true;$('devp').style.display='';feed('🛠 개발자 계정 로그인 — 코인 무한')}else{GAME.dev=false;$('devp').style.display='none'}punPanel();$('n_name').value=id;$('n_name').readOnly=true;setNetMsg('로그인됨: '+id);lsSet('cs_id',id);
  }catch(e){setNetMsg('오류: '+(e.message||e))}
 }
 function connectLocal(room){const bc=new BroadcastChannel('carsim:'+room);bc.onmessage=e=>{if(e.data)dispatch(e.data.ev,e.data.pl)};net.send=(ev,pl)=>bc.postMessage({ev,pl});net.close=()=>bc.close();net.mode='local'}
@@ -3077,7 +3552,7 @@ async function netConnect(){
   net.on=true;$('n_conn').textContent='접속 끊기';$('netsum').textContent='🌐 온라인 · '+room;
   setNetMsg(net.mode==='local'?'데모 모드: Supabase 설정이 없어 같은 브라우저의 다른 탭과만 연결됩니다':'접속됨 (Supabase)');
   chatAdd('',net.name+' 님으로 방 "'+room+'"에 입장',true);
-  fetchAnn();
+  fetchAnn();fetchPun();
  }catch(e){setNetMsg('오류: '+(e.message||e))}
 }
 function netDisconnect(){
@@ -3137,7 +3612,7 @@ window.__sim={SPC,RK,MOON,PAD,ISS,HUB,moonH,rkLaunch,rkBoardable,hubToggle,HV,gr
  frame1:()=>{updateCamera(.016);render()},get sinceUse(){return sinceUse}};
 (async()=>{
  try{
-  GAME.coins=parseInt(lsGet('ts_coin'))||0;GAME.needles=parseInt(lsGet('ts_nd'))||0;GAME.missiles=parseInt(lsGet('ts_ms'))||0;$('g_buy').addEventListener('click',buyNeedles);$('g_buyms').addEventListener('click',buyMissiles);
+  GAME.coins=parseInt(lsGet('ts_coin'))||0;GAME.needles=parseInt(lsGet('ts_nd'))||0;GAME.missiles=parseInt(lsGet('ts_ms'))||0;GAME.nukes=parseInt(lsGet('ts_nk'))||0;$('g_buy').addEventListener('click',buyNeedles);$('g_buyms').addEventListener('click',buyMissiles);
   bindSettings();bindMapUI();bindNetUI();bindColor();buildCity();uploadWorld();setProg(.1);
   await loadCar();await loadPlaneModels();
   $('loading').style.display='none';
