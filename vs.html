@@ -1,0 +1,3611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConsoleApplication1 - Microsoft Visual Studio</title>
+<style>
+  /* ==========================================================================
+     Visual Studio 2022 Dark Theme Design Tokens
+     ========================================================================== */
+  :root {
+    --vs-bg-shell: #2D2D30;
+    --vs-bg-tool: #252526;
+    --vs-bg-editor: #1E1E1E;
+    --vs-bg-input: #333337;
+    --vs-bg-hover: #3E3E42;
+    --vs-bg-active-line: #282828;
+    --vs-bg-selection: #264F78;
+    --vs-border: #3F3F46;
+    --vs-border-strong: #434346;
+    --vs-blue: #007ACC;
+    --vs-blue-hover: #1C97EA;
+    --vs-orange: #CA5100;
+    --vs-purple: #A371F7;
+    --vs-green: #89D185;
+    --vs-red: #F48771;
+    --vs-yellow: #FFCC00;
+    --vs-text: #F1F1F1;
+    --vs-text-muted: #9D9D9D;
+    --vs-line-num: #2B91AF;
+
+    /* C Syntax Highlighting (VS 2022 Dark) */
+    --syn-keyword: #569CD6;
+    --syn-control: #D8A0DF;
+    --syn-preproc: #9B9B9B;
+    --syn-string: #D69D85;
+    --syn-comment: #57A64A;
+    --syn-number: #B5CEA8;
+    --syn-func: #DCDCAA;
+
+    --font-ui: "Segoe UI", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-code: 'Consolas', 'Courier New', monospace;
+    --editor-font-size: 14px;
+    --editor-line-height: 21px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--vs-bg-shell);
+    color: var(--vs-text);
+    font-family: var(--font-ui);
+    font-size: 12px;
+    user-select: none;
+  }
+
+  /* Custom VS Scrollbars */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #1E1E1E;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #424245;
+    border: 2px solid #1E1E1E;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #686868;
+  }
+  ::-webkit-scrollbar-corner {
+    background: #1E1E1E;
+  }
+
+  /* ==========================================================================
+     Main App Shell Layout
+     ========================================================================== */
+  #app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* 1. Integrated Title & Menu Bar */
+  .titlebar {
+    height: 32px;
+    background: var(--vs-bg-shell);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 0 8px;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+
+  .titlebar-left {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 100%;
+  }
+
+  .vs-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 4px;
+  }
+
+  .menubar {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .menu-item {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    cursor: pointer;
+    color: var(--vs-text);
+    white-space: nowrap;
+  }
+  .menu-item:hover, .menu-item.open {
+    background: var(--vs-bg-hover);
+  }
+
+  .menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 240px;
+    background: #1B1B1C;
+    border: 1px solid var(--vs-border-strong);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    padding: 4px 0;
+    z-index: 500;
+  }
+  .menu-item.open .menu-dropdown {
+    display: block;
+  }
+
+  .menu-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 16px 6px 26px;
+    color: var(--vs-text);
+    cursor: pointer;
+    position: relative;
+  }
+  .menu-action:hover {
+    background: var(--vs-bg-hover);
+  }
+  .menu-action .shortcut {
+    color: var(--vs-text-muted);
+    font-size: 11px;
+    margin-left: 20px;
+  }
+  .menu-action.checked::before {
+    content: "✓";
+    position: absolute;
+    left: 10px;
+    color: var(--vs-blue-hover);
+    font-weight: bold;
+  }
+  .menu-sep {
+    height: 1px;
+    background: var(--vs-border);
+    margin: 4px 0;
+  }
+
+  .titlebar-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+    max-width: 520px;
+    margin: 0 10px;
+  }
+
+  .quick-search-wrap {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+  }
+  .quick-search {
+    width: 100%;
+    height: 22px;
+    background: var(--vs-bg-input);
+    border: 1px solid var(--vs-border-strong);
+    border-radius: 2px;
+    color: var(--vs-text);
+    padding: 0 8px 0 24px;
+    font-size: 11.5px;
+    outline: none;
+  }
+  .quick-search:focus {
+    border-color: var(--vs-blue);
+    background: #1E1E1E;
+  }
+  .quick-search-icon {
+    position: absolute;
+    left: 6px;
+    top: 4px;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .search-results-popup {
+    display: none;
+    position: absolute;
+    top: 25px;
+    left: 0;
+    width: 100%;
+    max-height: 260px;
+    overflow-y: auto;
+    background: #1B1B1C;
+    border: 1px solid var(--vs-blue);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+    z-index: 600;
+  }
+  .search-results-popup.show {
+    display: block;
+  }
+  .search-res-item {
+    padding: 6px 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .search-res-item:hover {
+    background: var(--vs-bg-hover);
+  }
+  .search-res-type {
+    font-size: 10px;
+    color: var(--vs-text-muted);
+    background: #2D2D30;
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  .solution-badge {
+    background: #3A3D41;
+    color: #E0E0E0;
+    padding: 2px 10px;
+    border-radius: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .window-controls {
+    display: flex;
+    height: 100%;
+  }
+  .win-btn {
+    width: 44px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--vs-text-muted);
+  }
+  .win-btn:hover {
+    background: var(--vs-bg-hover);
+    color: var(--vs-text);
+  }
+  .win-btn.close:hover {
+    background: #E81123;
+    color: #FFF;
+  }
+
+  /* 2. Standard Toolbar */
+  .toolbar {
+    height: 34px;
+    background: var(--vs-bg-shell);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 4px;
+    flex-shrink: 0;
+    overflow-x: auto;
+  }
+  .toolbar::-webkit-scrollbar { height: 0; }
+
+  .tb-btn {
+    height: 24px;
+    min-width: 24px;
+    padding: 0 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--vs-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tb-btn:hover {
+    background: var(--vs-bg-hover);
+    border-color: #55555A;
+  }
+  .tb-btn:active {
+    background: #007ACC;
+  }
+  .tb-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .tb-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--vs-border-strong);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .tb-select {
+    height: 22px;
+    background: var(--vs-bg-input);
+    border: 1px solid var(--vs-border-strong);
+    color: var(--vs-text);
+    font-size: 11.5px;
+    padding: 0 6px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  .tb-select:hover, .tb-select:focus {
+    border-color: var(--vs-blue);
+  }
+
+  .tb-play-btn {
+    padding: 0 10px;
+    font-weight: 500;
+  }
+  .tb-play-btn:hover {
+    background: #3E3E42;
+  }
+
+  /* ==========================================================================
+     3. Workspace (Left Strip + Main Area + Right Solution Explorer)
+     ========================================================================== */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Far-left collapsed side strip */
+  .left-strip {
+    width: 24px;
+    background: var(--vs-bg-shell);
+    border-right: 1px solid var(--vs-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 8px;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .strip-tab {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    color: var(--vs-text-muted);
+    font-size: 11px;
+    padding: 8px 2px;
+    cursor: pointer;
+    border-right: 2px solid transparent;
+  }
+  .strip-tab:hover {
+    color: var(--vs-text);
+    border-right-color: var(--vs-blue);
+  }
+
+  /* Center Column: Editor + Bottom Dock */
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 260px;
+    min-height: 0;
+  }
+
+  /* Editor Container */
+  .editor-area {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 140px;
+    background: var(--vs-bg-editor);
+    overflow: hidden;
+  }
+
+  /* Document Tab Well */
+  .tab-well {
+    height: 28px;
+    background: var(--vs-bg-shell);
+    border-bottom: 2px solid var(--vs-blue);
+    display: flex;
+    align-items: flex-end;
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab-well::-webkit-scrollbar { height: 0; }
+
+  .doc-tab {
+    height: 26px;
+    padding: 0 8px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #2D2D30;
+    color: #CCCCCC;
+    cursor: pointer;
+    border-right: 1px solid #252526;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .doc-tab:hover {
+    background: #1C97EA;
+    color: #FFF;
+  }
+  .doc-tab.active {
+    background: var(--vs-blue);
+    color: #FFFFFF;
+  }
+  .tab-badge {
+    font-size: 9px;
+    font-weight: bold;
+    padding: 1px 3px;
+    border-radius: 2px;
+    font-family: var(--font-code);
+  }
+  .tab-badge.c-file { background: #2B579A; color: #DCEBFF; }
+  .tab-badge.h-file { background: #68217A; color: #F2DCFF; }
+  .doc-tab.active .tab-badge { background: rgba(0,0,0,0.28); color: #FFF; }
+
+  .tab-dirty {
+    font-weight: bold;
+    color: #FFF;
+    display: none;
+  }
+  .doc-tab.dirty .tab-dirty {
+    display: inline;
+  }
+  .tab-close {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .tab-close:hover {
+    background: rgba(255,255,255,0.2);
+    opacity: 1;
+  }
+
+  /* Navigation Bar (3 Dropdowns) */
+  .nav-bar {
+    height: 24px;
+    background: #252526;
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .nav-select {
+    flex: 1;
+    max-width: 240px;
+    height: 20px;
+    background: #252526;
+    border: 1px solid transparent;
+    color: #D4D4D4;
+    font-size: 11.5px;
+    padding: 0 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  .nav-select:hover, .nav-select:focus {
+    background: #1E1E1E;
+    border-color: var(--vs-border-strong);
+  }
+
+  /* Code Editor Core */
+  .code-viewport {
+    position: relative;
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    background: var(--vs-bg-editor);
+  }
+
+  /* Left Gutter: Breakpoints + Line Numbers + Save State Bar */
+  .editor-gutter {
+    width: 68px;
+    background: var(--vs-bg-editor);
+    border-right: 1px solid #2D2D30;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+    padding-top: 12px;
+    font-family: var(--font-code);
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
+  }
+
+  .gutter-row {
+    height: var(--editor-line-height);
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  .bp-margin {
+    width: 18px;
+    height: 100%;
+    background: #252526;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .bp-margin:hover::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(229, 20, 0, 0.35);
+  }
+  .bp-margin.has-bp::after {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #E51400;
+    border: 1px solid #FF8A80;
+    box-shadow: 0 0 3px rgba(229, 20, 0, 0.7);
+  }
+  .line-num {
+    flex: 1;
+    text-align: right;
+    padding-right: 8px;
+    color: var(--vs-line-num);
+    font-size: 12px;
+  }
+  .gutter-row.active-row .line-num {
+    color: #C6C6C6;
+    font-weight: 600;
+  }
+  .save-bar {
+    width: 4px;
+    height: 100%;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .save-bar.modified { background: var(--vs-yellow); }
+  .save-bar.saved { background: var(--syn-comment); }
+
+  /* Layered Textarea + Highlighted Pre */
+  .code-layer-wrap {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    background: var(--vs-bg-editor);
+  }
+
+  .active-line-bg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--editor-line-height);
+    background: var(--vs-bg-active-line);
+    border-top: 1px solid #333337;
+    border-bottom: 1px solid #333337;
+    pointer-events: none;
+    z-index: 1;
+    top: 12px;
+  }
+
+  .error-lines-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .error-line-marker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: var(--editor-line-height);
+    background: rgba(244, 135, 113, 0.14);
+    border-bottom: 1px dashed #F48771;
+  }
+
+  .code-pre, .code-textarea {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 12px 16px;
+    border: 0;
+    outline: 0;
+    box-sizing: border-box;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0;
+    word-spacing: 0;
+    tab-size: 4;
+    -moz-tab-size: 4;
+    font-variant-ligatures: none;
+    font-kerning: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    white-space: pre;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .code-pre {
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    color: #DCDCDC;
+    background: transparent;
+  }
+
+  .code-textarea {
+    z-index: 3;
+    background: transparent !important;
+    color: transparent;
+    caret-color: #DCDCDC;
+    resize: none;
+    overflow: auto;
+    user-select: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .code-textarea::selection {
+    background: rgba(38, 79, 120, 0.65);
+  }
+
+  /* Syntax classes (color only to preserve exact glyph metrics) */
+  .code-pre span { font-weight: 400; font-style: normal; }
+  .tok-kw { color: var(--syn-keyword); }
+  .tok-ctrl { color: var(--syn-control); }
+  .tok-pp { color: var(--syn-preproc); }
+  .tok-str { color: var(--syn-string); }
+  .tok-cmt { color: var(--syn-comment); }
+  .tok-num { color: var(--syn-number); }
+  .tok-fn { color: var(--syn-func); }
+
+  /* Editor Bottom Mini-Bar */
+  .editor-minibar {
+    height: 22px;
+    background: #252526;
+    border-top: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 11px;
+    color: var(--vs-text-muted);
+    flex-shrink: 0;
+  }
+  .minibar-left, .minibar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .zoom-select {
+    background: #252526;
+    color: var(--vs-text);
+    border: none;
+    font-size: 11px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Resizers */
+  .resizer-h {
+    height: 4px;
+    background: var(--vs-border);
+    cursor: ns-resize;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .resizer-h:hover, .resizer-h.dragging {
+    background: var(--vs-blue);
+  }
+
+  .resizer-v {
+    width: 4px;
+    background: var(--vs-border);
+    cursor: ew-resize;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .resizer-v:hover, .resizer-v.dragging {
+    background: var(--vs-blue);
+  }
+
+  /* ==========================================================================
+     Bottom Docked Pane (Output / Error List / Stdin / Terminal)
+     ========================================================================== */
+  .bottom-dock {
+    height: 210px;
+    min-height: 90px;
+    max-height: 60vh;
+    background: var(--vs-bg-tool);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .dock-header {
+    height: 24px;
+    background: var(--vs-bg-shell);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+  }
+  .dock-header-title {
+    color: #CCCCCC;
+    font-weight: 500;
+  }
+  .dock-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn-sm {
+    background: transparent;
+    border: none;
+    color: var(--vs-text-muted);
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 2px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+  }
+  .icon-btn-sm:hover {
+    background: var(--vs-bg-hover);
+    color: var(--vs-text);
+  }
+
+  .dock-body {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: var(--vs-bg-editor);
+  }
+
+  .dock-panel {
+    display: none;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dock-panel.active {
+    display: flex;
+  }
+
+  /* Output Panel */
+  .output-toolbar {
+    height: 26px;
+    background: var(--vs-bg-tool);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .output-log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: #DCDCDC;
+    user-select: text;
+  }
+
+  /* Error List Panel */
+  .error-toolbar {
+    height: 28px;
+    background: var(--vs-bg-tool);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    background: #333337;
+    border: 1px solid var(--vs-border-strong);
+    color: var(--vs-text);
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .filter-pill.active {
+    background: #1C3A52;
+    border-color: var(--vs-blue);
+  }
+  .error-table-wrap {
+    flex: 1;
+    overflow: auto;
+  }
+  .error-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+  .error-table th {
+    position: sticky;
+    top: 0;
+    background: #2D2D30;
+    color: #CCCCCC;
+    text-align: left;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--vs-border);
+    border-right: 1px solid var(--vs-border);
+    font-weight: 500;
+  }
+  .error-table td {
+    padding: 4px 8px;
+    border-bottom: 1px solid #2A2A2D;
+    color: #E0E0E0;
+    vertical-align: middle;
+  }
+  .error-table tbody tr {
+    cursor: pointer;
+  }
+  .error-table tbody tr:hover {
+    background: #2A2D2E;
+  }
+  .sev-error { color: #F48771; font-weight: bold; }
+  .sev-warning { color: #CCA700; font-weight: bold; }
+  .sev-info { color: #75BEFF; font-weight: bold; }
+
+  /* Stdin Panel */
+  .stdin-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 6px;
+  }
+  .stdin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stdin-samples {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .sample-chip {
+    background: #333337;
+    border: 1px solid var(--vs-border-strong);
+    color: #D4D4D4;
+    padding: 2px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .sample-chip:hover {
+    border-color: var(--vs-blue);
+    background: #3E3E42;
+  }
+  .stdin-textarea {
+    flex: 1;
+    width: 100%;
+    background: #141414;
+    border: 1px solid var(--vs-border-strong);
+    color: #F1F1F1;
+    font-family: var(--font-code);
+    font-size: 12.5px;
+    padding: 8px;
+    resize: none;
+    outline: none;
+    user-select: text;
+  }
+  .stdin-textarea:focus {
+    border-color: var(--vs-blue);
+  }
+
+  /* Bottom Dock Tabs */
+  .dock-tabs {
+    height: 24px;
+    background: var(--vs-bg-shell);
+    border-top: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .dock-tab {
+    height: 22px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    color: var(--vs-text-muted);
+    font-size: 11.5px;
+    border-bottom: 2px solid transparent;
+  }
+  .dock-tab:hover {
+    color: var(--vs-text);
+    background: var(--vs-bg-hover);
+  }
+  .dock-tab.active {
+    background: var(--vs-bg-editor);
+    color: var(--vs-text);
+    border-bottom-color: var(--vs-blue);
+  }
+  .tab-count-badge {
+    background: #3E3E42;
+    color: #FFF;
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 8px;
+  }
+  .tab-count-badge.has-err {
+    background: #A1260D;
+  }
+
+  /* ==========================================================================
+     Right Docked Pane: Solution Explorer & Properties
+     ========================================================================== */
+  .right-dock {
+    width: 270px;
+    min-width: 190px;
+    max-width: 480px;
+    background: var(--vs-bg-tool);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .se-toolbar {
+    height: 26px;
+    background: var(--vs-bg-tool);
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    gap: 4px;
+  }
+
+  .se-search-wrap {
+    padding: 6px;
+    border-bottom: 1px solid var(--vs-border);
+  }
+  .se-search {
+    width: 100%;
+    height: 22px;
+    background: var(--vs-bg-input);
+    border: 1px solid var(--vs-border-strong);
+    color: var(--vs-text);
+    padding: 0 8px;
+    font-size: 11.5px;
+    outline: none;
+  }
+  .se-search:focus {
+    border-color: var(--vs-blue);
+  }
+
+  .se-tree {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+
+  .tree-node {
+    display: flex;
+    align-items: center;
+    height: 22px;
+    padding-right: 8px;
+    cursor: pointer;
+    color: #DCDCDC;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tree-node:hover {
+    background: #333337;
+  }
+  .tree-node.selected {
+    background: #3F3F46;
+    color: #FFF;
+  }
+  .tree-node.active-file {
+    background: #094771;
+    color: #FFF;
+  }
+  .tree-chevron {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--vs-text-muted);
+    margin-right: 2px;
+  }
+  .tree-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5px;
+    flex-shrink: 0;
+  }
+  .tree-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tree-actions {
+    display: none;
+    gap: 3px;
+  }
+  .tree-node:hover .tree-actions {
+    display: flex;
+  }
+
+  /* Properties Pane */
+  .props-pane {
+    display: none;
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    font-size: 11.5px;
+  }
+  .props-pane.active {
+    display: block;
+  }
+  .prop-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .prop-table td {
+    padding: 5px 6px;
+    border: 1px solid var(--vs-border);
+  }
+  .prop-key {
+    background: #2D2D30;
+    color: #CCCCCC;
+    width: 42%;
+  }
+  .prop-val {
+    background: #1E1E1E;
+    color: #F1F1F1;
+    font-family: var(--font-code);
+    font-size: 11px;
+    word-break: break-all;
+  }
+
+  /* ==========================================================================
+     Status Bar (Blue Ready -> Orange Building/Running)
+     ========================================================================== */
+  .statusbar {
+    height: 22px;
+    background: var(--vs-blue);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 11.5px;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .statusbar.building {
+    background: var(--vs-orange);
+  }
+  .statusbar.error {
+    background: #C42B1C;
+  }
+
+  .status-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 35%;
+    background: rgba(255, 255, 255, 0.85);
+    display: none;
+    animation: vsProgress 1.1s infinite linear;
+  }
+  .statusbar.building .status-progress {
+    display: block;
+  }
+  @keyframes vsProgress {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(320%); }
+  }
+
+  .status-left, .status-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .status-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* ==========================================================================
+     Draggable Microsoft Visual Studio Debug Console Popup
+     ========================================================================== */
+  .debug-console {
+    display: none;
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 720px;
+    max-width: 94vw;
+    height: 440px;
+    max-height: 82vh;
+    background: #0C0C0C;
+    border: 1px solid #555555;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8);
+    flex-direction: column;
+    z-index: 900;
+    resize: both;
+    overflow: hidden;
+  }
+  .debug-console.open {
+    display: flex;
+  }
+
+  .console-titlebar {
+    height: 30px;
+    background: #1F1F1F;
+    border-bottom: 1px solid #333333;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 0 10px;
+    cursor: move;
+    flex-shrink: 0;
+  }
+  .console-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #E5E5E5;
+  }
+  .console-close {
+    width: 38px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #CCCCCC;
+  }
+  .console-close:hover {
+    background: #E81123;
+    color: #FFF;
+  }
+
+  .console-body {
+    flex: 1;
+    padding: 12px 14px;
+    overflow-y: auto;
+    font-family: "Consolas", "Cascadia Code", "D2Coding", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #CCCCCC;
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: text;
+    cursor: text;
+  }
+  .console-stderr {
+    color: #F48771;
+  }
+  .console-footer-msg {
+    color: #9D9D9D;
+    margin-top: 14px;
+  }
+  .console-header-info {
+    color: #858585;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .console-prompt-hint {
+    color: #9CDCFE;
+    margin-bottom: 4px;
+  }
+  .console-echo-stdin {
+    color: #F2F2F2;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 2px solid #89D185;
+    padding: 2px 8px;
+    margin: 4px 0 8px;
+  }
+  .console-running-line {
+    color: #FFCC00;
+    margin: 6px 0;
+  }
+  .console-inline-input-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .console-caret-prefix {
+    color: #89D185;
+    font-weight: bold;
+    user-select: none;
+    line-height: 1.55;
+  }
+  .console-inline-textarea {
+    flex: 1;
+    width: 100%;
+    min-height: 24px;
+    background: transparent;
+    border: none;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    color: #F2F2F2;
+    caret-color: #89D185;
+    font-family: "Consolas", "Cascadia Code", "D2Coding", monospace;
+    font-size: 13.5px;
+    line-height: 1.55;
+    padding: 0;
+    margin: 0;
+  }
+  .console-inline-textarea::placeholder {
+    color: #5A5A5A;
+  }
+
+  .console-toolbar {
+    background: #1A1A1A;
+    border-top: 1px solid #333333;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+  .console-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .vs-btn-primary {
+    background: var(--vs-blue);
+    color: #FFF;
+    border: none;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .vs-btn-primary:hover {
+    background: var(--vs-blue-hover);
+  }
+  .vs-btn-secondary {
+    background: #3E3E42;
+    color: #F1F1F1;
+    border: 1px solid #555;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .vs-btn-secondary:hover {
+    background: #4E4E52;
+  }
+
+  /* ==========================================================================
+     Custom Visual Studio Modal Dialog (Replaces alert/confirm/prompt)
+     ========================================================================== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+  .modal-box {
+    width: 400px;
+    max-width: 92vw;
+    background: #252526;
+    border: 1px solid var(--vs-blue);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    height: 32px;
+    background: #2D2D30;
+    border-bottom: 1px solid var(--vs-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-weight: 500;
+  }
+  .modal-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .modal-input {
+    width: 100%;
+    height: 28px;
+    background: #1E1E1E;
+    border: 1px solid var(--vs-border-strong);
+    color: #F1F1F1;
+    padding: 0 8px;
+    font-family: var(--font-code);
+    outline: none;
+  }
+  .modal-input:focus {
+    border-color: var(--vs-blue);
+  }
+  .modal-footer {
+    padding: 10px 16px;
+    background: #2D2D30;
+    border-top: 1px solid var(--vs-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 820px) {
+    .right-dock { width: 200px; }
+    .solution-badge, .window-controls { display: none; }
+    .left-strip { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 1. Integrated Title & Menu Bar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <div class="vs-logo" title="Microsoft Visual Studio 2022">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M17.5 2L8.5 10.6L3.8 7L1.5 8.2V15.8L3.8 17L8.5 13.4L17.5 22L22.5 19.6V4.4L17.5 2ZM17.5 16.3L11.7 12L17.5 7.7V16.3Z" fill="#A371F7"/>
+        </svg>
+      </div>
+      <nav class="menubar" id="menubar">
+        <div class="menu-item" data-menu="file">파일(F)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="newFile">새 파일... <span class="shortcut">Ctrl+N</span></div>
+            <div class="menu-action" data-cmd="saveFile">저장 <span class="shortcut">Ctrl+S</span></div>
+            <div class="menu-action" data-cmd="saveAll">모두 저장 <span class="shortcut">Ctrl+Shift+S</span></div>
+            <div class="menu-sep"></div>
+            <div class="menu-action" data-cmd="resetProject">프로젝트 초기화</div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="edit">편집(E)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="undo">실행 취소 <span class="shortcut">Ctrl+Z</span></div>
+            <div class="menu-action" data-cmd="redo">다시 실행 <span class="shortcut">Ctrl+Y</span></div>
+            <div class="menu-sep"></div>
+            <div class="menu-action" data-cmd="comment">선택한 줄 주석 처리 <span class="shortcut">Ctrl+K, C</span></div>
+            <div class="menu-action" data-cmd="uncomment">선택한 줄 주석 제거 <span class="shortcut">Ctrl+K, U</span></div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="view">보기(V)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="focusExplorer">솔루션 탐색기 <span class="shortcut">Ctrl+Alt+L</span></div>
+            <div class="menu-action" data-cmd="showOutput">출력 <span class="shortcut">Ctrl+Alt+O</span></div>
+            <div class="menu-action" data-cmd="showErrors">오류 목록 <span class="shortcut">Ctrl+\, E</span></div>
+            <div class="menu-action" data-cmd="showStdin">표준 입력 (stdin)</div>
+            <div class="menu-sep"></div>
+            <div class="menu-action" data-cmd="fontInc">글꼴 확대 <span class="shortcut">Ctrl++</span></div>
+            <div class="menu-action" data-cmd="fontDec">글꼴 축소 <span class="shortcut">Ctrl+-</span></div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="project">프로젝트(P)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="newSource">새 소스 파일 (.c) 추가...</div>
+            <div class="menu-action" data-cmd="newHeader">새 헤더 파일 (.h) 추가...</div>
+            <div class="menu-sep"></div>
+            <div class="menu-action" data-cmd="showProps">ConsoleApplication1 속성</div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="build">빌드(B)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="buildOnly">솔루션 빌드 <span class="shortcut">Ctrl+Shift+B</span></div>
+            <div class="menu-action" data-cmd="clearOutput">출력 창 지우기</div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="debug">디버그(D)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="runDebug">디버깅 시작 <span class="shortcut">F5</span></div>
+            <div class="menu-action" data-cmd="runNoDebug">디버그하지 않고 시작 <span class="shortcut">Ctrl+F5</span></div>
+            <div class="menu-sep"></div>
+            <div class="menu-action" data-cmd="toggleBp">중단점 설정/해제 <span class="shortcut">F9</span></div>
+            <div class="menu-action" data-cmd="clearAllBp">모든 중단점 삭제</div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="tools">도구(T)
+          <div class="menu-dropdown">
+            <div class="menu-action checked" id="menuGcc" data-cmd="setCompilerGcc">컴파일러: GCC (gcc-head-c)</div>
+            <div class="menu-action" id="menuClang" data-cmd="setCompilerClang">컴파일러: Clang (clang-head-c)</div>
+          </div>
+        </div>
+        <div class="menu-item" data-menu="help">도움말(H)
+          <div class="menu-dropdown">
+            <div class="menu-action" data-cmd="showAbout">Microsoft Visual Studio 정보</div>
+          </div>
+        </div>
+      </nav>
+    </div>
+
+    <div class="titlebar-center">
+      <div class="quick-search-wrap">
+        <svg class="quick-search-icon" width="13" height="13" viewBox="0 0 16 16" fill="#CCCCCC">
+          <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+        </svg>
+        <input type="text" class="quick-search" id="quickSearch" placeholder="검색 (Ctrl+Q)" autocomplete="off">
+        <div class="search-results-popup" id="searchResults"></div>
+      </div>
+      <div class="solution-badge">ConsoleApplication1</div>
+    </div>
+
+    <div class="window-controls">
+      <div class="win-btn" title="최소화">─</div>
+      <div class="win-btn" title="최대화">☐</div>
+      <div class="win-btn close" title="닫기">✕</div>
+    </div>
+  </header>
+
+  <!-- 2. Standard Toolbar -->
+  <div class="toolbar">
+    <button class="tb-btn" data-cmd="newFile" title="새 파일 (Ctrl+N)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#DCDCDC"><path d="M9.5 1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5L9.5 1zM9 2v3h3v9H4V2h5z"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="saveFile" title="저장 (Ctrl+S)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#75BEFF"><path d="M13.35 1H2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V2.65L13.35 1zM13 13H3V2h2v4h6V2h1.65L13 2.35V13zM6 2h4v3H6V2z"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="saveAll" title="모두 저장 (Ctrl+Shift+S)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#75BEFF"><path d="M14 3.5L11.5 1H3v11h11V3.5zM13 11H4V2h7v3h2v6zM1 4v11h10v-1H2V4H1z"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" data-cmd="undo" title="실행 취소 (Ctrl+Z)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#75BEFF"><path d="M5.5 3L1 7.5 5.5 12v-3h4c2.2 0 4 1.8 4 4h1.5c0-3-2.5-5.5-5.5-5.5h-4V3z"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="redo" title="다시 실행 (Ctrl+Y)">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#75BEFF"><path d="M10.5 3L15 7.5 10.5 12v-3h-4c-2.2 0-4 1.8-4 4H1c0-3 2.5-5.5 5.5-5.5h4V3z"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" data-cmd="comment" title="선택한 줄 주석 처리">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#57A64A"><path d="M2 3h12v1.5H2V3zm2 3.5h10V8H4V6.5zm0 3.5h10v1.5H4V10zm-2 3.5h12V15H2v-1.5z"/></svg>
+    </button>
+    <button class="tb-btn" data-cmd="uncomment" title="선택한 줄 주석 제거">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="#DCDCDC"><path d="M2 3h12v1.5H2V3zm0 3.5h12V8H2V6.5zm0 3.5h12v1.5H2V10zm0 3.5h12V15H2v-1.5z"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+
+    <select class="tb-select" id="configSelect" title="솔루션 구성">
+      <option value="Debug" selected>Debug</option>
+      <option value="Release">Release</option>
+    </select>
+    <select class="tb-select" id="platformSelect" title="솔루션 플랫폼">
+      <option value="x64" selected>x64</option>
+      <option value="x86">x86</option>
+    </select>
+    <select class="tb-select" id="compilerSelect" title="컴파일러 선택">
+      <option value="gcc-head-c" selected>GCC (gcc-head-c)</option>
+      <option value="clang-head-c">Clang (clang-head-c)</option>
+    </select>
+
+    <div class="tb-sep"></div>
+    <button class="tb-btn tb-play-btn" id="btnRunDebug" data-cmd="runDebug" title="로컬 Windows 디버거 (F5)">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="#89D185"><path d="M4 2.5v11l9.5-5.5L4 2.5z"/></svg>
+      <span>로컬 Windows 디버거</span>
+    </button>
+    <button class="tb-btn" id="btnRunNoDebug" data-cmd="runNoDebug" title="디버그하지 않고 시작 (Ctrl+F5)">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#89D185" stroke-width="1.5"><path d="M4 2.8v10.4L13 8 4 2.8z"/></svg>
+    </button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" id="btnBuildOnly" data-cmd="buildOnly" title="솔루션 빌드 (Ctrl+Shift+B)">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="#75BEFF"><path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 2h2V9h1v2h2v1h-2v2h-1v-2H9v-1z"/></svg>
+      <span>빌드</span>
+    </button>
+    <div class="tb-sep"></div>
+    <select class="tb-select" id="sampleSelect" title="빠른 예제 코드 불러오기">
+      <option value="">샘플 코드 선택...</option>
+      <option value="scanf">샘플: scanf 입출력</option>
+      <option value="hello">샘플: Hello World</option>
+      <option value="array">샘플: 반복문/배열</option>
+    </select>
+  </div>
+
+  <!-- 3. Workspace -->
+  <div class="workspace">
+    <!-- Far-left collapsed strip -->
+    <aside class="left-strip">
+      <div class="strip-tab" title="도구 상자">도구 상자</div>
+      <div class="strip-tab" title="서버 탐색기">서버 탐색기</div>
+    </aside>
+
+    <!-- Center Column: Editor + Bottom Dock -->
+    <div class="center-col">
+      <!-- Editor Area -->
+      <section class="editor-area">
+        <div class="tab-well" id="tabWell"></div>
+
+        <div class="nav-bar">
+          <select class="nav-select" id="navProject" title="프로젝트">
+            <option>ConsoleApplication1</option>
+          </select>
+          <select class="nav-select" id="navScope" title="범위">
+            <option>(전역 범위)</option>
+          </select>
+          <select class="nav-select" id="navSymbol" title="함수 / 심볼 이동">
+            <option>(전역 범위)</option>
+          </select>
+        </div>
+
+        <div class="code-viewport">
+          <div class="editor-gutter" id="editorGutter"></div>
+          <div class="code-layer-wrap">
+            <div class="active-line-bg" id="activeLineBg"></div>
+            <div class="error-lines-layer" id="errorLinesLayer"></div>
+            <pre class="code-pre" id="codePre"></pre>
+            <textarea class="code-textarea" id="codeInput" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off"></textarea>
+          </div>
+        </div>
+
+        <div class="editor-minibar">
+          <div class="minibar-left">
+            <select class="zoom-select" id="zoomSelect" title="확대/축소">
+              <option value="80">80%</option>
+              <option value="100" selected>100%</option>
+              <option value="120">120%</option>
+              <option value="150">150%</option>
+            </select>
+            <span id="minibarIssues">문제 없음</span>
+          </div>
+          <div class="minibar-right">
+            <span>UTF-8</span>
+            <span>CRLF</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Horizontal Resizer -->
+      <div class="resizer-h" id="resizerH"></div>
+
+      <!-- Bottom Docked Pane -->
+      <section class="bottom-dock" id="bottomDock">
+        <div class="dock-header">
+          <span class="dock-header-title" id="bottomDockTitle">출력</span>
+          <div class="dock-header-actions">
+            <button class="icon-btn-sm" id="btnClearBottom" title="지우기">지우기</button>
+          </div>
+        </div>
+
+        <div class="dock-body">
+          <!-- 1. Output Panel -->
+          <div class="dock-panel active" id="panelOutput">
+            <div class="output-toolbar">
+              <span style="color:#9D9D9D;">출력 보기:</span>
+              <select class="tb-select" style="height:20px; width:130px;">
+                <option>빌드</option>
+                <option>디버그</option>
+              </select>
+            </div>
+            <div class="output-log" id="outputLog">Visual Studio 2022 C IDE가 준비되었습니다.
+F5(로컬 Windows 디버거) 또는 Ctrl+Shift+B(빌드)를 눌러 Wandbox GCC 컴파일러로 실행해 보세요.</div>
+          </div>
+
+          <!-- 2. Error List Panel -->
+          <div class="dock-panel" id="panelErrors">
+            <div class="error-toolbar">
+              <button class="filter-pill active" id="filterErr" data-sev="error">
+                <span class="sev-error">⊗</span> 오류 <span id="cntErr">0</span>
+              </button>
+              <button class="filter-pill active" id="filterWarn" data-sev="warning">
+                <span class="sev-warning">▲</span> 경고 <span id="cntWarn">0</span>
+              </button>
+              <button class="filter-pill active" id="filterInfo" data-sev="info">
+                <span class="sev-info">ℹ</span> 메시지 <span id="cntInfo">0</span>
+              </button>
+            </div>
+            <div class="error-table-wrap">
+              <table class="error-table">
+                <thead>
+                  <tr>
+                    <th style="width:42px;">심각도</th>
+                    <th style="width:76px;">코드</th>
+                    <th>설명</th>
+                    <th style="width:130px;">프로젝트</th>
+                    <th style="width:110px;">파일</th>
+                    <th style="width:52px;">줄</th>
+                  </tr>
+                </thead>
+                <tbody id="errorTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Stdin Panel -->
+          <div class="dock-panel" id="panelStdin">
+            <div class="stdin-wrap">
+              <div class="stdin-bar">
+                <span style="color:#CCCCCC;">프로그램 실행 시 전달할 표준 입력 (stdin):</span>
+                <div class="stdin-samples">
+                  <button class="sample-chip" data-stdin="10 20 30">샘플: 10 20 30</button>
+                  <button class="sample-chip" data-stdin="97">샘플: 97 (소수)</button>
+                  <button class="sample-chip" data-stdin="42">샘플: 42</button>
+                  <button class="sample-chip" data-stdin="">비우기</button>
+                </div>
+              </div>
+              <textarea class="stdin-textarea" id="stdinInput" placeholder="scanf() 또는 fgets()로 읽을 입력값을 여기에 미리 작성하세요..."></textarea>
+            </div>
+          </div>
+
+          <!-- 4. Terminal (Raw Output) Panel -->
+          <div class="dock-panel" id="panelTerminal">
+            <div class="output-log" id="terminalLog">아직 실행된 프로그램이 없습니다.</div>
+          </div>
+        </div>
+
+        <div class="dock-tabs">
+          <div class="dock-tab active" data-dock="output">출력</div>
+          <div class="dock-tab" data-dock="errors">오류 목록 <span class="tab-count-badge" id="badgeErrTotal">0</span></div>
+          <div class="dock-tab" data-dock="stdin">표준 입력 (stdin)</div>
+          <div class="dock-tab" data-dock="terminal">터미널 (출력 결과)</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Vertical Resizer -->
+    <div class="resizer-v" id="resizerV"></div>
+
+    <!-- Right Docked Pane: Solution Explorer & Properties -->
+    <aside class="right-dock" id="rightDock">
+      <div class="dock-header">
+        <span class="dock-header-title" id="rightDockTitle">솔루션 탐색기</span>
+      </div>
+
+      <!-- Solution Explorer View -->
+      <div id="viewExplorer" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+        <div class="se-toolbar">
+          <button class="icon-btn-sm" data-cmd="newFile" title="새 파일 추가 (+)">+ 새 파일</button>
+          <button class="icon-btn-sm" id="btnSeDelete" title="선택한 파일 삭제">삭제</button>
+          <button class="icon-btn-sm" id="btnSeCollapse" title="모두 축소">축소</button>
+          <button class="icon-btn-sm" data-cmd="resetProject" title="프로젝트 초기화">초기화</button>
+        </div>
+        <div class="se-search-wrap">
+          <input type="text" class="se-search" id="seSearch" placeholder="솔루션 탐색기 검색 (Ctrl+;)">
+        </div>
+        <div class="se-tree" id="seTree"></div>
+      </div>
+
+      <!-- Properties View -->
+      <div class="props-pane" id="viewProperties">
+        <table class="prop-table" id="propsTable"></table>
+      </div>
+
+      <div class="dock-tabs">
+        <div class="dock-tab active" data-right="explorer">솔루션 탐색기</div>
+        <div class="dock-tab" data-right="properties">속성</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 6. Bottom Status Bar -->
+  <footer class="statusbar" id="statusBar">
+    <div class="status-progress"></div>
+    <div class="status-left">
+      <span class="status-item" id="statusText">준비</span>
+    </div>
+    <div class="status-right">
+      <span class="status-item" id="statusCursor">줄 1 &nbsp; 열 1 &nbsp; 문자 1</span>
+      <span class="status-item">INS</span>
+      <span class="status-item">UTF-8</span>
+      <span class="status-item">CRLF</span>
+      <span class="status-item" id="statusCompiler">Wandbox (gcc-head-c)</span>
+    </div>
+  </footer>
+</div>
+
+<!-- 5. Draggable Microsoft Visual Studio Debug Console Popup -->
+<div class="debug-console" id="debugConsole">
+  <div class="console-titlebar" id="consoleTitlebar">
+    <div class="console-title">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="#CCCCCC"><path d="M1 2h14v12H1V2zm1 2v9h12V4H2zm2 2l3 2.5L4 11V9.5L5.5 8.5 4 7.5V6zm4 4h4v1H8v-1z"/></svg>
+      <span>Microsoft Visual Studio 디버그 콘솔</span>
+    </div>
+    <div class="console-close" id="btnCloseConsole" title="닫기 (ESC)">✕</div>
+  </div>
+  <div class="console-body" id="consoleBody"></div>
+  <div class="console-toolbar">
+    <div class="console-toolbar-group">
+      <button class="vs-btn-secondary" id="btnToggleEnterMode" title="Enter 키 동작 전환">Enter 동작: 즉시 실행</button>
+      <button class="vs-btn-secondary" id="btnConsoleClear">지우기</button>
+    </div>
+    <div class="console-toolbar-group">
+      <button class="vs-btn-secondary" id="btnConsoleNewInput">↺ 새 입력으로 다시 실행</button>
+      <button class="vs-btn-primary" id="btnConsoleSubmit">▶ 입력 전송 및 실행</button>
+    </div>
+  </div>
+</div>
+
+<!-- Custom VS Modal Dialog -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span id="modalTitle">알림</span>
+      <button class="icon-btn-sm" id="modalCloseBtn">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-footer" id="modalFooter"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     Constants & Default Project Files
+     ========================================================================== */
+  const WANDBOX_API = 'https://wandbox.org/api/compile.json';
+  const STORAGE_KEY = 'vs2022_c_ide_v1';
+
+  const DEFAULT_FILES = {
+    'utils.h': {
+      name: 'utils.h',
+      folder: 'headers',
+      content: `#ifndef UTILS_H
+#define UTILS_H
+
+#include <stdio.h>
+
+static int add(int a, int b) {
+    return a + b;
+}
+
+static int multiply(int a, int b) {
+    return a * b;
+}
+
+static void print_banner(const char* title) {
+    printf("========================================\\n");
+    printf("  %s\\n", title);
+    printf("========================================\\n");
+}
+
+#endif
+`
+    },
+    'main.c': {
+      name: 'main.c',
+      folder: 'sources',
+      content: `#include <stdio.h>
+#include "utils.h"
+
+int main(void) {
+    int a = 0, b = 0;
+    print_banner("Visual Studio 2022 C IDE (Wandbox)");
+
+    printf("두 정수를 공백으로 구분해 입력하세요 (예: 15 27): ");
+    if (scanf("%d %d", &a, &b) == 2) {
+        printf("\\n[계산 결과]\\n");
+        printf("  %d + %d = %d\\n", a, b, add(a, b));
+        printf("  %d * %d = %d\\n", a, b, multiply(a, b));
+    } else {
+        printf("\\n올바른 두 정수가 입력되지 않았습니다.\\n");
+    }
+
+    return 0;
+}
+`
+    },
+    'scanf_demo.c': {
+      name: 'scanf_demo.c',
+      folder: 'sources',
+      content: `#include <stdio.h>
+
+int main(void) {
+    int a = 0, b = 0, c = 0;
+    printf("정수 3개를 입력하세요 (하단 '표준 입력 (stdin)' 탭 활용):\\n");
+
+    if (scanf("%d %d %d", &a, &b, &c) == 3) {
+        int sum = a + b + c;
+        double avg = sum / 3.0;
+        printf("입력값: %d, %d, %d\\n", a, b, c);
+        printf("합계: %d\\n", sum);
+        printf("평균: %.2f\\n", avg);
+    } else {
+        printf("입력값이 부족합니다. 하단 stdin 탭에 예: '10 20 30'을 입력해 보세요.\\n");
+    }
+
+    return 0;
+}
+`
+    },
+    'prime_check.c': {
+      name: 'prime_check.c',
+      folder: 'sources',
+      content: `#include <stdio.h>
+
+int is_prime(int n) {
+    if (n < 2) return 0;
+    for (int i = 2; i * i <= n; i++) {
+        if (n % i == 0) return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    int n = 97;
+    printf("소수 판별할 정수를 입력 (미입력 시 기본값 97):\\n");
+    scanf("%d", &n);
+
+    if (is_prime(n)) {
+        printf("%d -> 소수(PRIME)입니다.\\n", n);
+    } else {
+        printf("%d -> 소수가 아닙니다(NOT PRIME).\\n", n);
+    }
+    return 0;
+}
+`
+    }
+  };
+
+  /* ==========================================================================
+     Application State
+     ========================================================================== */
+  let state = {
+    files: {},
+    openTabs: ['main.c', 'utils.h'],
+    activeFile: 'main.c',
+    dirtyFiles: new Set(),
+    savedLines: {},      // { filename: Set(lineNumbers) }
+    modifiedLines: {},   // { filename: Set(lineNumbers) }
+    breakpoints: {},     // { filename: Set(lineNumbers) }
+    undoStack: {},       // { filename: [{ value, start, end }] }
+    redoStack: {},       // { filename: [{ value, start, end }] }
+    diagnostics: [],     // [{ severity, code, desc, file, line, col }]
+    filters: { error: true, warning: true, info: true },
+    compiler: 'gcc-head-c',
+    config: 'Debug',
+    platform: 'x64',
+    zoom: 100,
+    isBuilding: false,
+    enterSubmits: true,
+    consoleMode: 'idle', // 'idle' | 'input' | 'running' | 'done'
+    pendingEntryFile: null,
+    collapsedFolders: new Set(['refs', 'deps', 'resources'])
+  };
+
+  /* ==========================================================================
+     DOM References
+     ========================================================================== */
+  const $ = id => document.getElementById(id);
+  const codeInput = $('codeInput');
+  const codePre = $('codePre');
+  const editorGutter = $('editorGutter');
+  const activeLineBg = $('activeLineBg');
+  const errorLinesLayer = $('errorLinesLayer');
+  const tabWell = $('tabWell');
+  const navSymbol = $('navSymbol');
+  const seTree = $('seTree');
+  const statusBar = $('statusBar');
+  const statusText = $('statusText');
+  const statusCursor = $('statusCursor');
+  const statusCompiler = $('statusCompiler');
+  const outputLog = $('outputLog');
+  const terminalLog = $('terminalLog');
+  const stdinInput = $('stdinInput');
+  const debugConsole = $('debugConsole');
+  const consoleBody = $('consoleBody');
+
+  /* ==========================================================================
+     Persistence (localStorage)
+     ========================================================================== */
+  function loadProject() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.files && Object.keys(parsed.files).length > 0) {
+          state.files = parsed.files;
+          state.openTabs = (parsed.openTabs || ['main.c']).filter(f => state.files[f]);
+          if (state.openTabs.length === 0) state.openTabs = [Object.keys(state.files)[0]];
+          state.activeFile = state.files[parsed.activeFile] ? parsed.activeFile : state.openTabs[0];
+          state.compiler = parsed.compiler || 'gcc-head-c';
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('localStorage load failed:', e);
+    }
+    state.files = JSON.parse(JSON.stringify(DEFAULT_FILES));
+    state.openTabs = ['main.c', 'utils.h'];
+    state.activeFile = 'main.c';
+  }
+
+  function persistProject() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        files: state.files,
+        openTabs: state.openTabs,
+        activeFile: state.activeFile,
+        compiler: state.compiler
+      }));
+    } catch (e) {
+      console.warn('localStorage save failed:', e);
+    }
+  }
+
+  /* ==========================================================================
+     Syntax Highlighting Engine (Zero-dependency C Tokenizer)
+     ========================================================================== */
+  const C_KEYWORDS = new Set([
+    'int','char','float','double','void','long','short','unsigned','signed',
+    'struct','union','enum','typedef','const','static','extern','volatile',
+    'register','auto','sizeof','inline','_Bool','size_t','NULL','FILE'
+  ]);
+  const C_CONTROL = new Set([
+    'if','else','for','while','do','switch','case','default','break','continue','return','goto'
+  ]);
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function highlightC(code) {
+    // Single-pass tokenizer regex
+    const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|^[ \t]*#[ \t]*[a-zA-Z_]\w*|\b0x[0-9a-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[uUlLfF]*\b|\b[a-zA-Z_]\w*\b)/gm;
+    let out = '';
+    let lastIdx = 0;
+    let match;
+
+    while ((match = tokenRe.exec(code)) !== null) {
+      if (match.index > lastIdx) {
+        out += escapeHtml(code.slice(lastIdx, match.index));
+      }
+      const tok = match[0];
+      if (tok.startsWith('//') || tok.startsWith('/*')) {
+        out += `<span class="tok-cmt">${escapeHtml(tok)}</span>`;
+      } else if (tok.startsWith('"') || tok.startsWith("'")) {
+        out += `<span class="tok-str">${escapeHtml(tok)}</span>`;
+      } else if (/^[ \t]*#/.test(tok)) {
+        out += `<span class="tok-pp">${escapeHtml(tok)}</span>`;
+      } else if (/^(?:0x|\d)/.test(tok)) {
+        out += `<span class="tok-num">${escapeHtml(tok)}</span>`;
+      } else if (C_CONTROL.has(tok)) {
+        out += `<span class="tok-ctrl">${escapeHtml(tok)}</span>`;
+      } else if (C_KEYWORDS.has(tok)) {
+        out += `<span class="tok-kw">${escapeHtml(tok)}</span>`;
+      } else {
+        // Check if followed by '(' -> function call/definition
+        const nextChar = code.slice(tokenRe.lastIndex).match(/^\s*\(/);
+        if (nextChar) {
+          out += `<span class="tok-fn">${escapeHtml(tok)}</span>`;
+        } else {
+          out += escapeHtml(tok);
+        }
+      }
+      lastIdx = tokenRe.lastIndex;
+    }
+
+    if (lastIdx < code.length) {
+      out += escapeHtml(code.slice(lastIdx));
+    }
+    // Add trailing newlines so last empty line & bottom scroll align cleanly even with horizontal scrollbar
+    return out + '\n \n ';
+  }
+
+  /* ==========================================================================
+     Editor Rendering, Gutter, Cursor, Zoom & Scroll Synchronization
+     ========================================================================== */
+  function getEditorMetrics() {
+    const fontSize = Math.round(14 * (state.zoom / 100));
+    const lineHeight = Math.round(fontSize * 1.5);
+    return { fontSize, lineHeight, paddingTop: 12 };
+  }
+
+  function getCursorPos() {
+    const pos = codeInput.selectionStart || 0;
+    const before = codeInput.value.slice(0, pos);
+    const lines = before.split('\n');
+    const line = lines.length;
+    const lineText = lines[lines.length - 1];
+    const ch = lineText.length + 1;
+    let col = 1;
+    for (let i = 0; i < lineText.length; i++) {
+      if (lineText[i] === '\t') {
+        col += 4 - ((col - 1) % 4);
+      } else {
+        col += 1;
+      }
+    }
+    return { line, col, ch };
+  }
+
+  function syncScroll() {
+    const st = codeInput.scrollTop;
+    const sl = codeInput.scrollLeft;
+    codePre.scrollTop = st;
+    codePre.scrollLeft = sl;
+    editorGutter.scrollTop = st;
+
+    const { lineHeight, paddingTop } = getEditorMetrics();
+    const curLine = getCursorPos().line;
+    activeLineBg.style.top = (paddingTop + (curLine - 1) * lineHeight - st) + 'px';
+
+    errorLinesLayer.querySelectorAll('.error-line-marker').forEach(el => {
+      const ln = parseInt(el.dataset.line, 10);
+      if (!Number.isNaN(ln)) {
+        el.style.top = (paddingTop + (ln - 1) * lineHeight - st) + 'px';
+      }
+    });
+  }
+
+  function updateActiveLineUI() {
+    const { line, col, ch } = getCursorPos();
+    const { lineHeight, paddingTop } = getEditorMetrics();
+    statusCursor.innerHTML = `줄 ${line} &nbsp; 열 ${col} &nbsp; 문자 ${ch}`;
+    activeLineBg.style.top = (paddingTop + (line - 1) * lineHeight - codeInput.scrollTop) + 'px';
+
+    const prevActive = editorGutter.querySelector('.gutter-row.active-row');
+    if (prevActive) prevActive.classList.remove('active-row');
+    const nextActive = editorGutter.querySelector(`.gutter-row[data-line="${line}"]`);
+    if (nextActive) nextActive.classList.add('active-row');
+  }
+
+  function renderErrorMarkers() {
+    const fname = state.activeFile;
+    if (!fname) {
+      errorLinesLayer.innerHTML = '';
+      return;
+    }
+    const { lineHeight, paddingTop } = getEditorMetrics();
+    const errLines = new Set(
+      state.diagnostics
+        .filter(d => d.file === fname && d.severity === 'error')
+        .map(d => d.line)
+    );
+    errorLinesLayer.innerHTML = [...errLines].map(ln => {
+      const top = paddingTop + (ln - 1) * lineHeight - codeInput.scrollTop;
+      return `<div class="error-line-marker" data-line="${ln}" style="top:${top}px;"></div>`;
+    }).join('');
+  }
+
+  function updateHighlightAndGutter() {
+    const code = codeInput.value;
+    codePre.innerHTML = highlightC(code);
+
+    const linesCount = Math.max(1, code.split('\n').length);
+    const fname = state.activeFile;
+    const bps = (fname && state.breakpoints[fname]) ? state.breakpoints[fname] : new Set();
+    const mods = (fname && state.modifiedLines[fname]) ? state.modifiedLines[fname] : new Set();
+    const saved = (fname && state.savedLines[fname]) ? state.savedLines[fname] : new Set();
+    const curLine = getCursorPos().line;
+
+    let gutterHtml = '';
+    for (let i = 1; i <= linesCount; i++) {
+      const actCls = i === curLine ? ' active-row' : '';
+      const bpCls = bps.has(i) ? ' has-bp' : '';
+      const barCls = mods.has(i) ? ' modified' : (saved.has(i) ? ' saved' : '');
+      gutterHtml +=
+        `<div class="gutter-row${actCls}" data-line="${i}">` +
+        `<div class="bp-margin${bpCls}" data-bp="${i}" title="중단점 토글 (F9)"></div>` +
+        `<div class="line-num">${i}</div>` +
+        `<div class="save-bar${barCls}"></div>` +
+        `</div>`;
+    }
+    gutterHtml += `<div style="height:48px;"></div>`;
+    editorGutter.innerHTML = gutterHtml;
+
+    updateActiveLineUI();
+    renderErrorMarkers();
+    syncScroll();
+  }
+
+  function parseSymbols() {
+    const code = codeInput.value || '';
+    const lines = code.split('\n');
+    const symbols = [];
+    const fnRe = /^\s*(?:static\s+|inline\s+|extern\s+)?(?:unsigned\s+|signed\s+)?(?:const\s+)?(?:struct\s+\w+|void|int|char|float|double|long(?:\s+long)?|short|size_t|_Bool)\s*\*?\s*([a-zA-Z_]\w*)\s*\(([^;{}]*)\)\s*\{?/;
+    const skip = new Set(['if', 'for', 'while', 'switch', 'return', 'sizeof']);
+
+    lines.forEach((ln, idx) => {
+      const trimmed = ln.trim();
+      if (trimmed.startsWith('//') || trimmed.startsWith('#') || trimmed.endsWith(';')) return;
+      const m = ln.match(fnRe);
+      if (m && !skip.has(m[1])) {
+        symbols.push({ name: `${m[1]}(${m[2].trim()})`, line: idx + 1 });
+      }
+    });
+
+    const prevVal = navSymbol.value;
+    navSymbol.innerHTML = `<option value="">(전역 범위)</option>` +
+      symbols.map(s => `<option value="${s.line}">${escapeHtml(s.name)} (줄 ${s.line})</option>`).join('');
+    if (symbols.some(s => String(s.line) === prevVal)) {
+      navSymbol.value = prevVal;
+    }
+  }
+
+  function renderEditorContent() {
+    const file = state.activeFile ? state.files[state.activeFile] : null;
+    if (!file) {
+      codeInput.value = '';
+      codeInput.disabled = true;
+      codePre.innerHTML = '';
+      editorGutter.innerHTML = '';
+      errorLinesLayer.innerHTML = '';
+      navSymbol.innerHTML = '<option value="">(파일 없음)</option>';
+      updatePropertiesPane();
+      return;
+    }
+    codeInput.disabled = false;
+    codeInput.value = file.content;
+    codeInput.scrollTop = 0;
+    codeInput.scrollLeft = 0;
+    codeInput.setSelectionRange(0, 0);
+    updateHighlightAndGutter();
+    parseSymbols();
+    updatePropertiesPane();
+  }
+
+  function jumpToLine(lineNum) {
+    const lines = codeInput.value.split('\n');
+    const target = Math.max(1, Math.min(lines.length, lineNum));
+    let offset = 0;
+    for (let i = 0; i < target - 1; i++) {
+      offset += lines[i].length + 1;
+    }
+    codeInput.focus();
+    codeInput.setSelectionRange(offset, offset);
+
+    const { lineHeight, paddingTop } = getEditorMetrics();
+    const targetTop = Math.max(0, paddingTop + (target - 1) * lineHeight - codeInput.clientHeight / 3);
+    codeInput.scrollTop = targetTop;
+    updateActiveLineUI();
+    syncScroll();
+  }
+
+  function applyZoom() {
+    const { fontSize, lineHeight } = getEditorMetrics();
+    document.documentElement.style.setProperty('--editor-font-size', fontSize + 'px');
+    document.documentElement.style.setProperty('--editor-line-height', lineHeight + 'px');
+    updateActiveLineUI();
+    renderErrorMarkers();
+    syncScroll();
+  }
+
+  /* ==========================================================================
+     Custom Undo / Redo Stack (Per File)
+     ========================================================================== */
+  function pushUndoSnapshot() {
+    const fname = state.activeFile;
+    if (!fname) return;
+    if (!state.undoStack[fname]) state.undoStack[fname] = [];
+    const stack = state.undoStack[fname];
+    const snap = {
+      value: codeInput.value,
+      start: codeInput.selectionStart,
+      end: codeInput.selectionEnd
+    };
+    const last = stack[stack.length - 1];
+    if (last && last.value === snap.value) return;
+    stack.push(snap);
+    if (stack.length > 150) stack.shift();
+    state.redoStack[fname] = [];
+  }
+
+  function performUndo() {
+    const fname = state.activeFile;
+    if (!fname || !state.undoStack[fname] || state.undoStack[fname].length === 0) return;
+    if (!state.redoStack[fname]) state.redoStack[fname] = [];
+    state.redoStack[fname].push({
+      value: codeInput.value,
+      start: codeInput.selectionStart,
+      end: codeInput.selectionEnd
+    });
+    const prev = state.undoStack[fname].pop();
+    codeInput.value = prev.value;
+    codeInput.setSelectionRange(prev.start, prev.end);
+    onCodeChanged();
+    syncScroll();
+  }
+
+  function performRedo() {
+    const fname = state.activeFile;
+    if (!fname || !state.redoStack[fname] || state.redoStack[fname].length === 0) return;
+    if (!state.undoStack[fname]) state.undoStack[fname] = [];
+    state.undoStack[fname].push({
+      value: codeInput.value,
+      start: codeInput.selectionStart,
+      end: codeInput.selectionEnd
+    });
+    const next = state.redoStack[fname].pop();
+    codeInput.value = next.value;
+    codeInput.setSelectionRange(next.start, next.end);
+    onCodeChanged();
+    syncScroll();
+  }
+
+  /* ==========================================================================
+     Tabs & Solution Explorer Rendering
+     ========================================================================== */
+  function renderTabs() {
+    tabWell.innerHTML = state.openTabs.map(fname => {
+      const isAct = fname === state.activeFile ? ' active' : '';
+      const isDirty = state.dirtyFiles.has(fname) ? ' dirty' : '';
+      const isH = fname.endsWith('.h');
+      const badge = isH ? '<span class="tab-badge h-file">H</span>' : '<span class="tab-badge c-file">C</span>';
+      return `<div class="doc-tab${isAct}${isDirty}" data-file="${escapeHtml(fname)}">` +
+             `${badge}<span>${escapeHtml(fname)}</span><span class="tab-dirty">*</span>` +
+             `<span class="tab-close" data-close="${escapeHtml(fname)}" title="닫기">×</span>` +
+             `</div>`;
+    }).join('');
+  }
+
+  function renderSolutionExplorer() {
+    const filter = $('seSearch').value.trim().toLowerCase();
+    const allFiles = Object.values(state.files);
+    const headers = allFiles.filter(f => f.folder === 'headers' && f.name.toLowerCase().includes(filter));
+    const sources = allFiles.filter(f => f.folder === 'sources' && f.name.toLowerCase().includes(filter));
+
+    const folderIcon = `<svg width="14" height="14" viewBox="0 0 16 16" fill="#DCB67A"><path d="M1 3h5l1.5 1.5H15v9.5H1V3z"/></svg>`;
+    const solIcon = `<svg width="14" height="14" viewBox="0 0 16 16" fill="#A371F7"><path d="M2 2h12v12H2V2zm2 2v8h8V4H4z"/></svg>`;
+    const projIcon = `<svg width="14" height="14" viewBox="0 0 16 16" fill="#569CD6"><path d="M1 3h14v10H1V3zm2 2v6h10V5H3z"/></svg>`;
+    const cIcon = `<span class="tab-badge c-file" style="font-size:8px;">C</span>`;
+    const hIcon = `<span class="tab-badge h-file" style="font-size:8px;">H</span>`;
+
+    function makeFolder(id, label, items, indent) {
+      const collapsed = state.collapsedFolders.has(id) && !filter;
+      const chev = collapsed ? '▸' : '▾';
+      let html = `<div class="tree-node" data-folder="${id}" style="padding-left:${indent}px;">` +
+                 `<span class="tree-chevron">${chev}</span>` +
+                 `<span class="tree-icon">${folderIcon}</span>` +
+                 `<span class="tree-label">${label}</span></div>`;
+      if (!collapsed) {
+        items.forEach(f => {
+          const act = f.name === state.activeFile ? ' active-file' : '';
+          const ic = f.name.endsWith('.h') ? hIcon : cIcon;
+          html += `<div class="tree-node${act}" data-file="${escapeHtml(f.name)}" style="padding-left:${indent + 18}px;">` +
+                  `<span class="tree-chevron"></span>` +
+                  `<span class="tree-icon">${ic}</span>` +
+                  `<span class="tree-label">${escapeHtml(f.name)}${state.dirtyFiles.has(f.name) ? ' *' : ''}</span>` +
+                  `<span class="tree-actions">` +
+                  `<button class="icon-btn-sm" data-rename="${escapeHtml(f.name)}" title="이름 바꾸기">✎</button>` +
+                  `<button class="icon-btn-sm" data-del="${escapeHtml(f.name)}" title="삭제">✕</button>` +
+                  `</span></div>`;
+        });
+      }
+      return html;
+    }
+
+    let treeHtml = `
+      <div class="tree-node" style="padding-left:6px; font-weight:600;">
+        <span class="tree-chevron">▾</span>
+        <span class="tree-icon">${solIcon}</span>
+        <span class="tree-label">솔루션 'ConsoleApplication1' (1개 프로젝트 중 1개)</span>
+      </div>
+      <div class="tree-node" style="padding-left:18px; font-weight:500;">
+        <span class="tree-chevron">▾</span>
+        <span class="tree-icon">${projIcon}</span>
+        <span class="tree-label">ConsoleApplication1</span>
+      </div>
+    `;
+    treeHtml += makeFolder('refs', '참조', [], 32);
+    treeHtml += makeFolder('deps', '외부 종속성', [], 32);
+    treeHtml += makeFolder('headers', '헤더 파일', headers, 32);
+    treeHtml += makeFolder('resources', '리소스 파일', [], 32);
+    treeHtml += makeFolder('sources', '소스 파일', sources, 32);
+
+    seTree.innerHTML = treeHtml;
+  }
+
+  function openFile(fname) {
+    if (!state.files[fname]) return;
+    if (!state.openTabs.includes(fname)) {
+      state.openTabs.push(fname);
+    }
+    state.activeFile = fname;
+    renderTabs();
+    renderSolutionExplorer();
+    renderEditorContent();
+    persistProject();
+  }
+
+  function closeTab(fname) {
+    const idx = state.openTabs.indexOf(fname);
+    if (idx === -1) return;
+    state.openTabs.splice(idx, 1);
+    if (state.activeFile === fname) {
+      state.activeFile = state.openTabs[Math.max(0, idx - 1)] || state.openTabs[0] || null;
+    }
+    renderTabs();
+    renderSolutionExplorer();
+    renderEditorContent();
+    persistProject();
+  }
+
+  function updatePropertiesPane() {
+    const table = $('propsTable');
+    if (!table) return;
+    const file = state.files[state.activeFile];
+    const lines = file ? file.content.split('\n').length : 0;
+    const bytes = file ? new Blob([file.content]).size : 0;
+    table.innerHTML = `
+      <tr><td class="prop-key">프로젝트</td><td class="prop-val">ConsoleApplication1</td></tr>
+      <tr><td class="prop-key">구성</td><td class="prop-val">${escapeHtml(state.config)} | ${escapeHtml(state.platform)}</td></tr>
+      <tr><td class="prop-key">컴파일러</td><td class="prop-val">${escapeHtml(state.compiler)}</td></tr>
+      <tr><td class="prop-key">활성 파일</td><td class="prop-val">${escapeHtml(state.activeFile || '(없음)')}</td></tr>
+      <tr><td class="prop-key">줄 수</td><td class="prop-val">${lines}</td></tr>
+      <tr><td class="prop-key">파일 크기</td><td class="prop-val">${bytes} 바이트</td></tr>
+      <tr><td class="prop-key">인코딩</td><td class="prop-val">UTF-8 (CRLF)</td></tr>
+    `;
+  }
+
+  /* ==========================================================================
+     Multi-file Bundler (#include "header.h") & Diagnostics Parser
+     ========================================================================== */
+  function bundleSource(entryFile, visited = new Set()) {
+    const fileObj = state.files[entryFile];
+    if (!fileObj || visited.has(entryFile)) return '';
+    visited.add(entryFile);
+
+    const lines = fileObj.content.split('\n');
+    const out = [`#line 1 "${entryFile}"`];
+    lines.forEach((line, idx) => {
+      const m = line.match(/^\s*#\s*include\s*"([^"]+)"/);
+      if (m && state.files[m[1]]) {
+        out.push(bundleSource(m[1], visited));
+        out.push(`#line ${idx + 2} "${entryFile}"`);
+      } else {
+        out.push(line);
+      }
+    });
+    return out.join('\n');
+  }
+
+  function getCompilerFlags() {
+    return state.config === 'Release' ? '-O2,-Wall' : '-g,-O0,-Wall';
+  }
+
+  function parseDiagnostics(rawOutput, fallbackFile) {
+    const list = [];
+    if (!rawOutput) return list;
+    const re = /^([^:\n]+):(\d+):(\d+):\s*(fatal error|error|warning|note):\s*(.+)$/gm;
+    let m;
+    while ((m = re.exec(rawOutput)) !== null) {
+      let file = m[1].trim();
+      if (!state.files[file]) file = fallbackFile;
+      const rawSev = m[4].toLowerCase();
+      const severity = rawSev.includes('error') ? 'error' : (rawSev === 'warning' ? 'warning' : 'info');
+      list.push({
+        severity,
+        code: severity === 'error' ? 'C2001' : (severity === 'warning' ? 'C4100' : 'MSG'),
+        desc: m[5].trim(),
+        file,
+        line: parseInt(m[2], 10) || 1,
+        col: parseInt(m[3], 10) || 1
+      });
+    }
+    return list;
+  }
+
+  function renderErrorList() {
+    const tbody = $('errorTableBody');
+    const errs = state.diagnostics.filter(d => d.severity === 'error');
+    const warns = state.diagnostics.filter(d => d.severity === 'warning');
+    const infos = state.diagnostics.filter(d => d.severity === 'info');
+
+    $('cntErr').textContent = errs.length;
+    $('cntWarn').textContent = warns.length;
+    $('cntInfo').textContent = infos.length;
+
+    const total = errs.length + warns.length;
+    const badge = $('badgeErrTotal');
+    badge.textContent = total;
+    badge.classList.toggle('has-err', errs.length > 0);
+    $('minibarIssues').textContent = errs.length > 0
+      ? `오류 ${errs.length}개, 경고 ${warns.length}개`
+      : (warns.length > 0 ? `경고 ${warns.length}개` : '문제 없음');
+
+    const visible = state.diagnostics.filter(d => state.filters[d.severity]);
+    if (visible.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888; padding:14px;">표시할 오류나 경고가 없습니다.</td></tr>`;
+    } else {
+      tbody.innerHTML = visible.map((d, i) => {
+        const icon = d.severity === 'error'
+          ? '<span class="sev-error">⊗</span>'
+          : (d.severity === 'warning' ? '<span class="sev-warning">▲</span>' : '<span class="sev-info">ℹ</span>');
+        return `<tr data-didx="${i}">` +
+               `<td>${icon}</td>` +
+               `<td>${escapeHtml(d.code)}</td>` +
+               `<td>${escapeHtml(d.desc)}</td>` +
+               `<td>ConsoleApplication1</td>` +
+               `<td>${escapeHtml(d.file)}</td>` +
+               `<td>${d.line}</td>` +
+               `</tr>`;
+      }).join('');
+      tbody._items = visible;
+    }
+    renderErrorMarkers();
+  }
+
+  function setBuildingState(building, message, isError = false) {
+    state.isBuilding = building;
+    statusBar.classList.toggle('building', building);
+    statusBar.classList.toggle('error', !building && isError);
+    statusText.textContent = message;
+    $('btnRunDebug').disabled = building;
+    $('btnRunNoDebug').disabled = building;
+    $('btnBuildOnly').disabled = building;
+  }
+
+  function codeReadsStdin(code) {
+    return /\b(scanf|scanf_s|getchar|gets|fgets|fgetc|getc|fscanf)\s*\(/.test(code);
+  }
+
+  function extractFirstPromptHint(code) {
+    const scanfIdx = code.search(/\b(scanf|scanf_s|getchar|gets|fgets)\s*\(/);
+    if (scanfIdx === -1) return '';
+    const before = code.slice(0, scanfIdx);
+    const matches = [...before.matchAll(/printf\s*\(\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)];
+    if (matches.length === 0) return '';
+    return matches[matches.length - 1][1]
+      .replace(/\\n/g, '\n')
+      .replace(/\\t/g, '    ')
+      .trim();
+  }
+
+  function openInteractiveConsoleInput(entryFile, prefill = '') {
+    state.consoleMode = 'input';
+    state.pendingEntryFile = entryFile;
+
+    const bundled = bundleSource(entryFile);
+    const hint = extractFirstPromptHint(bundled);
+    const enterTip = state.enterSubmits
+      ? 'Enter: 즉시 실행 | Shift+Enter: 줄바꿈'
+      : 'Enter: 줄바꿈 | Ctrl+Enter 또는 [입력 전송 및 실행] 클릭';
+
+    consoleBody.innerHTML =
+      `<div class="console-header-info">C:\\Users\\Dev\\source\\repos\\ConsoleApplication1\\${state.platform}\\${state.config}\\ConsoleApplication1.exe (${escapeHtml(entryFile)})\n[콘솔 입력 대기 중 — ${enterTip}]</div>` +
+      (hint ? `<div class="console-prompt-hint">${escapeHtml(hint)}</div>` : '') +
+      `<div class="console-inline-input-wrap">` +
+      `<span class="console-caret-prefix">&gt;</span>` +
+      `<textarea class="console-inline-textarea" id="consoleInlineInput" rows="1" spellcheck="false" placeholder="여기에 표준 입력(stdin)을 직접 입력하세요...">${escapeHtml(prefill)}</textarea>` +
+      `</div>`;
+
+    debugConsole.classList.add('open');
+    $('btnConsoleSubmit').disabled = false;
+
+    const inlineTa = $('consoleInlineInput');
+    const autoResize = () => {
+      inlineTa.style.height = 'auto';
+      inlineTa.style.height = Math.max(24, inlineTa.scrollHeight) + 'px';
+      consoleBody.scrollTop = consoleBody.scrollHeight;
+    };
+
+    inlineTa.addEventListener('input', () => {
+      stdinInput.value = inlineTa.value;
+      autoResize();
+    });
+
+    inlineTa.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter') {
+        if (state.enterSubmits && !e.shiftKey) {
+          e.preventDefault();
+          submitConsoleStdin();
+        } else if (!state.enterSubmits && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          submitConsoleStdin();
+        }
+      }
+    });
+
+    setTimeout(() => {
+      inlineTa.focus();
+      inlineTa.setSelectionRange(inlineTa.value.length, inlineTa.value.length);
+      autoResize();
+    }, 20);
+  }
+
+  function submitConsoleStdin() {
+    if (state.isBuilding) return;
+    const inlineTa = $('consoleInlineInput');
+    const typed = inlineTa ? inlineTa.value : stdinInput.value;
+    stdinInput.value = typed;
+
+    const entryFile = state.pendingEntryFile || resolveEntryFile();
+    if (!entryFile) return;
+
+    state.consoleMode = 'running';
+    $('btnConsoleSubmit').disabled = true;
+
+    const wrap = consoleBody.querySelector('.console-inline-input-wrap');
+    if (wrap) {
+      const echo = document.createElement('div');
+      echo.className = 'console-echo-stdin';
+      echo.textContent = typed ? typed : '(빈 입력)';
+      wrap.replaceWith(echo);
+    }
+    const runMsg = document.createElement('div');
+    runMsg.className = 'console-running-line';
+    runMsg.textContent = '컴파일 및 실행 중...';
+    consoleBody.appendChild(runMsg);
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+
+    executeCompileAndRun({ entryFile, openConsole: true, stdinVal: typed, appendToConsole: true });
+  }
+
+  function resolveEntryFile() {
+    let entryFile = state.activeFile;
+    if (!entryFile || entryFile.endsWith('.h')) {
+      entryFile = state.files['main.c'] ? 'main.c' : Object.keys(state.files).find(f => f.endsWith('.c'));
+    }
+    return entryFile;
+  }
+
+  async function compileAndRun({ openConsole = true, customStdin = null, forcePrompt = false } = {}) {
+    if (state.isBuilding) return;
+
+    const entryFile = resolveEntryFile();
+    if (!entryFile) {
+      showModal('빌드 오류', '컴파일할 C 소스 파일(.c)이 없습니다.', [{ text: '확인', primary: true }]);
+      return;
+    }
+
+    saveAllFiles();
+    const bundledCode = bundleSource(entryFile);
+
+    // If running interactively and code reads stdin (with empty pre-filled stdin or forced), open in-window console input
+    if (openConsole && customStdin === null && (forcePrompt || (codeReadsStdin(bundledCode) && stdinInput.value.trim() === ''))) {
+      openInteractiveConsoleInput(entryFile, stdinInput.value);
+      return;
+    }
+
+    const stdinVal = customStdin !== null ? customStdin : stdinInput.value;
+    await executeCompileAndRun({ entryFile, openConsole, stdinVal, appendToConsole: false });
+  }
+
+  async function executeCompileAndRun({ entryFile, openConsole, stdinVal, appendToConsole }) {
+    const bundledCode = bundleSource(entryFile);
+    const flags = getCompilerFlags();
+    const startTime = performance.now();
+
+    setBuildingState(true, '빌드 중...');
+    switchBottomDock('output');
+
+    outputLog.textContent =
+      `빌드 시작...\n` +
+      `1>------ 빌드 시작: 프로젝트: ConsoleApplication1, 구성: ${state.config} ${state.platform} ------\n` +
+      `1>대상 파일: ${entryFile} (컴파일러: ${state.compiler}, 옵션: ${flags})\n` +
+      `1>Wandbox 컴파일 서버로 소스 전송 중...\n`;
+
+    try {
+      const response = await fetch(WANDBOX_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          compiler: state.compiler,
+          code: bundledCode,
+          stdin: stdinVal,
+          options: flags,
+          save: false
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Wandbox 서버 응답 오류 (HTTP ${response.status})`);
+      }
+
+      const data = await response.json();
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
+      const compMsg = (data.compiler_error || '') + (data.compiler_output || '');
+      const hasCompileError = Boolean(data.compiler_error && /error:/i.test(data.compiler_error)) ||
+                              (data.status !== '0' && !data.program_output && Boolean(data.compiler_error));
+
+      state.diagnostics = parseDiagnostics(compMsg, entryFile);
+      renderErrorList();
+
+      if (compMsg.trim()) {
+        outputLog.textContent += `\n${compMsg.trim()}\n`;
+      }
+
+      if (hasCompileError) {
+        outputLog.textContent += `\n========== 빌드: 성공 0, 실패 1, 최신 0, 생략 0 ==========\n` +
+                                 `========== 빌드 소요 시간: ${elapsed}초 ==========\n`;
+        setBuildingState(false, '빌드 실패', true);
+        switchBottomDock('errors');
+        if (appendToConsole) {
+          const runLine = consoleBody.querySelector('.console-running-line');
+          if (runLine) runLine.remove();
+          consoleBody.innerHTML += `<div class="console-stderr">[컴파일 오류]\n${escapeHtml(compMsg.trim())}</div>`;
+          state.consoleMode = 'done';
+        }
+        return;
+      }
+
+      outputLog.textContent += `1>ConsoleApplication1.vcxproj -> C:\\Users\\Dev\\source\\repos\\ConsoleApplication1\\${state.platform}\\${state.config}\\ConsoleApplication1.exe\n` +
+                               `========== 빌드: 성공 1, 실패 0, 최신 0, 생략 0 ==========\n` +
+                               `========== 빌드 소요 시간: ${elapsed}초 ==========\n`;
+      setBuildingState(false, '빌드 성공');
+
+      const stdout = data.program_output || '';
+      const stderr = data.program_error || '';
+      const exitCode = data.status ?? '0';
+
+      terminalLog.textContent =
+        `[실행 파일] ${entryFile} (${state.compiler})\n` +
+        `[종료 코드] ${exitCode} | [소요 시간] ${elapsed}초\n` +
+        `--------------------------------------------------\n` +
+        (stdout || '(표준 출력 없음)') +
+        (stderr ? `\n[stderr]\n${stderr}` : '');
+
+      if (openConsole) {
+        openDebugConsoleResult(stdout, stderr, exitCode, appendToConsole);
+      }
+    } catch (err) {
+      outputLog.textContent += `\n[오류] ${err.message}\n인터넷 연결 또는 Wandbox API 서버 상태를 확인하세요.\n`;
+      setBuildingState(false, '빌드 실패', true);
+      if (appendToConsole) {
+        const runLine = consoleBody.querySelector('.console-running-line');
+        if (runLine) runLine.remove();
+        consoleBody.innerHTML += `<div class="console-stderr">[네트워크/서버 오류] ${escapeHtml(err.message)}</div>`;
+        state.consoleMode = 'done';
+      }
+    } finally {
+      $('btnConsoleSubmit').disabled = (state.consoleMode !== 'input');
+    }
+  }
+
+  /* ==========================================================================
+     Draggable Debug Console Window
+     ========================================================================== */
+  function openDebugConsoleResult(stdout, stderr, exitCode, appendToConsole) {
+    state.consoleMode = 'done';
+    const pid = Math.floor(10000 + Math.random() * 25000);
+    let html = escapeHtml(stdout || '');
+    if (stderr) {
+      html += `<div class="console-stderr">${escapeHtml(stderr)}</div>`;
+    }
+    html += `<div class="console-footer-msg">\nC:\\Users\\Dev\\source\\repos\\ConsoleApplication1\\${state.platform}\\${state.config}\\ConsoleApplication1.exe(프로세스 ${pid})이(가) ${exitCode} 코드로 종료되었습니다.\n이 창을 닫으려면 ESC 키를 누르거나, 아래에서 [↺ 새 입력으로 다시 실행]을 클릭하세요...</div>`;
+
+    if (appendToConsole) {
+      const runLine = consoleBody.querySelector('.console-running-line');
+      if (runLine) runLine.remove();
+      consoleBody.innerHTML += html;
+    } else {
+      consoleBody.innerHTML = html;
+    }
+    debugConsole.classList.add('open');
+    consoleBody.scrollTop = consoleBody.scrollHeight;
+  }
+
+  // Console Dragging
+  (() => {
+    const bar = $('consoleTitlebar');
+    let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    bar.addEventListener('mousedown', e => {
+      if (e.target.closest('.console-close')) return;
+      dragging = true;
+      const rect = debugConsole.getBoundingClientRect();
+      debugConsole.style.transform = 'none';
+      debugConsole.style.left = rect.left + 'px';
+      debugConsole.style.top = rect.top + 'px';
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      debugConsole.style.left = Math.max(0, origLeft + (e.clientX - startX)) + 'px';
+      debugConsole.style.top = Math.max(0, origTop + (e.clientY - startY)) + 'px';
+    });
+
+    window.addEventListener('mouseup', () => { dragging = false; });
+  })();
+
+  /* ==========================================================================
+     Commands & Editing Helpers
+     ========================================================================== */
+  function saveCurrentFile() {
+    if (!state.activeFile) return;
+    state.files[state.activeFile].content = codeInput.value;
+    state.dirtyFiles.delete(state.activeFile);
+
+    // Move modified lines to saved (green) lines
+    const mods = state.modifiedLines[state.activeFile];
+    if (mods && mods.size > 0) {
+      if (!state.savedLines[state.activeFile]) state.savedLines[state.activeFile] = new Set();
+      mods.forEach(ln => state.savedLines[state.activeFile].add(ln));
+      mods.clear();
+    }
+    renderTabs();
+    renderSolutionExplorer();
+    updateHighlightAndGutter();
+    persistProject();
+    statusText.textContent = `${state.activeFile} 저장됨`;
+  }
+
+  function saveAllFiles() {
+    if (state.activeFile && state.files[state.activeFile]) {
+      state.files[state.activeFile].content = codeInput.value;
+    }
+    state.dirtyFiles.forEach(fname => {
+      const mods = state.modifiedLines[fname];
+      if (mods && mods.size > 0) {
+        if (!state.savedLines[fname]) state.savedLines[fname] = new Set();
+        mods.forEach(ln => state.savedLines[fname].add(ln));
+        mods.clear();
+      }
+    });
+    state.dirtyFiles.clear();
+    renderTabs();
+    renderSolutionExplorer();
+    updateHighlightAndGutter();
+    persistProject();
+  }
+
+  function toggleBreakpoint(lineNum) {
+    if (!state.activeFile) return;
+    if (!state.breakpoints[state.activeFile]) state.breakpoints[state.activeFile] = new Set();
+    const set = state.breakpoints[state.activeFile];
+    if (set.has(lineNum)) set.delete(lineNum);
+    else set.add(lineNum);
+    updateHighlightAndGutter();
+  }
+
+  function toggleComment(addComment) {
+    const start = codeInput.selectionStart;
+    const end = codeInput.selectionEnd;
+    const val = codeInput.value;
+    const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    let lineEnd = val.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = val.length;
+
+    const selected = val.slice(lineStart, lineEnd);
+    const updated = selected.split('\n').map(ln => {
+      if (addComment) return '// ' + ln;
+      return ln.replace(/^(\s*)\/\/\s?/, '$1');
+    }).join('\n');
+
+    codeInput.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
+    codeInput.setSelectionRange(lineStart, lineStart + updated.length);
+    onCodeChanged();
+  }
+
+  function onCodeChanged() {
+    if (!state.activeFile || !state.files[state.activeFile]) return;
+    state.files[state.activeFile].content = codeInput.value;
+    state.dirtyFiles.add(state.activeFile);
+
+    const curLine = getCursorPos().line;
+    if (!state.modifiedLines[state.activeFile]) state.modifiedLines[state.activeFile] = new Set();
+    state.modifiedLines[state.activeFile].add(curLine);
+
+    renderTabs();
+    updateHighlightAndGutter();
+    parseSymbols();
+    updatePropertiesPane();
+  }
+
+  function switchBottomDock(tabId) {
+    const titles = {
+      output: '출력',
+      errors: '오류 목록',
+      stdin: '표준 입력 (stdin)',
+      terminal: '터미널 (출력 결과)'
+    };
+    $('bottomDockTitle').textContent = titles[tabId] || '출력';
+    document.querySelectorAll('.bottom-dock .dock-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.dock === tabId);
+    });
+    document.querySelectorAll('.bottom-dock .dock-panel').forEach(p => {
+      p.classList.remove('active');
+    });
+    const map = { output: 'panelOutput', errors: 'panelErrors', stdin: 'panelStdin', terminal: 'panelTerminal' };
+    $(map[tabId]).classList.add('active');
+  }
+
+  function switchRightDock(tabId) {
+    $('rightDockTitle').textContent = tabId === 'explorer' ? '솔루션 탐색기' : '속성';
+    document.querySelectorAll('.right-dock .dock-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.right === tabId);
+    });
+    $('viewExplorer').style.display = tabId === 'explorer' ? 'flex' : 'none';
+    $('viewProperties').classList.toggle('active', tabId === 'properties');
+    if (tabId === 'properties') updatePropertiesPane();
+  }
+
+  /* ==========================================================================
+     Custom Modal Dialog System
+     ========================================================================== */
+  function showModal(title, bodyHtml, buttons = []) {
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = bodyHtml;
+    const footer = $('modalFooter');
+    footer.innerHTML = '';
+    buttons.forEach(btn => {
+      const el = document.createElement('button');
+      el.className = btn.primary ? 'vs-btn-primary' : 'vs-btn-secondary';
+      el.textContent = btn.text;
+      el.onclick = () => {
+        if (btn.onClick) {
+          if (btn.onClick() === false) return;
+        }
+        closeModal();
+      };
+      footer.appendChild(el);
+    });
+    $('modalOverlay').classList.add('open');
+    const inp = $('modalBody').querySelector('input');
+    if (inp) setTimeout(() => inp.focus(), 30);
+  }
+
+  function closeModal() {
+    $('modalOverlay').classList.remove('open');
+  }
+
+  function promptNewFile(defaultExt = '.c') {
+    showModal('새 항목 추가',
+      `<label>새 파일 이름 (.c 또는 .h):</label>
+       <input type="text" class="modal-input" id="newFileName" value="new_file${defaultExt}">`,
+      [
+        { text: '취소' },
+        {
+          text: '추가',
+          primary: true,
+          onClick: () => {
+            const name = $('newFileName').value.trim();
+            if (!name || !/\.(c|h)$/i.test(name)) {
+              $('newFileName').style.borderColor = '#F48771';
+              return false;
+            }
+            if (state.files[name]) {
+              $('newFileName').style.borderColor = '#F48771';
+              return false;
+            }
+            const isH = name.endsWith('.h');
+            const guard = name.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+            state.files[name] = {
+              name,
+              folder: isH ? 'headers' : 'sources',
+              content: isH
+                ? `#ifndef ${guard}\n#define ${guard}\n\n// 헤더 선언을 작성하세요.\n\n#endif\n`
+                : `#include <stdio.h>\n\nint main(void) {\n    printf("Hello from ${name}!\\n");\n    return 0;\n}\n`
+            };
+            openFile(name);
+          }
+        }
+      ]
+    );
+  }
+
+  function promptRenameFile(oldName) {
+    showModal('파일 이름 바꾸기',
+      `<label>새 이름:</label>
+       <input type="text" class="modal-input" id="renameInput" value="${escapeHtml(oldName)}">`,
+      [
+        { text: '취소' },
+        {
+          text: '변경',
+          primary: true,
+          onClick: () => {
+            const newName = $('renameInput').value.trim();
+            if (!newName || !/\.(c|h)$/i.test(newName) || (newName !== oldName && state.files[newName])) {
+              $('renameInput').style.borderColor = '#F48771';
+              return false;
+            }
+            if (newName === oldName) return;
+            const fileObj = state.files[oldName];
+            delete state.files[oldName];
+            fileObj.name = newName;
+            fileObj.folder = newName.endsWith('.h') ? 'headers' : 'sources';
+            state.files[newName] = fileObj;
+            state.openTabs = state.openTabs.map(t => t === oldName ? newName : t);
+            if (state.activeFile === oldName) state.activeFile = newName;
+            renderTabs();
+            renderSolutionExplorer();
+            updatePropertiesPane();
+            persistProject();
+          }
+        }
+      ]
+    );
+  }
+
+  function confirmDeleteFile(fname) {
+    if (Object.keys(state.files).length <= 1) {
+      showModal('삭제 불가', '프로젝트에는 최소 1개의 파일이 남아 있어야 합니다.', [{ text: '확인', primary: true }]);
+      return;
+    }
+    showModal('파일 삭제', `<strong>${escapeHtml(fname)}</strong> 파일을 영구적으로 삭제하시겠습니까?`, [
+      { text: '취소' },
+      {
+        text: '삭제',
+        primary: true,
+        onClick: () => {
+          delete state.files[fname];
+          state.dirtyFiles.delete(fname);
+          closeTab(fname);
+          renderSolutionExplorer();
+          persistProject();
+        }
+      }
+    ]);
+  }
+
+  function confirmResetProject() {
+    showModal('프로젝트 초기화', '모든 파일을 기본 예제(main.c, utils.h 등)로 초기화하시겠습니까?', [
+      { text: '취소' },
+      {
+        text: '초기화',
+        primary: true,
+        onClick: () => {
+          state.files = JSON.parse(JSON.stringify(DEFAULT_FILES));
+          state.openTabs = ['main.c', 'utils.h'];
+          state.activeFile = 'main.c';
+          state.dirtyFiles.clear();
+          state.modifiedLines = {};
+          state.savedLines = {};
+          state.breakpoints = {};
+          state.diagnostics = [];
+          renderTabs();
+          renderSolutionExplorer();
+          renderEditorContent();
+          renderErrorList();
+          persistProject();
+          statusText.textContent = '프로젝트가 초기화되었습니다.';
+        }
+      }
+    ]);
+  }
+
+  function setCompiler(comp) {
+    state.compiler = comp;
+    $('menuGcc').classList.toggle('checked', comp === 'gcc-head-c');
+    $('menuClang').classList.toggle('checked', comp === 'clang-head-c');
+    if ($('compilerSelect')) $('compilerSelect').value = comp;
+    statusCompiler.textContent = `Wandbox (${comp})`;
+    updatePropertiesPane();
+    persistProject();
+  }
+
+  /* ==========================================================================
+     Command Dispatcher
+     ========================================================================== */
+  function executeCommand(cmd) {
+    closeAllMenus();
+    switch (cmd) {
+      case 'newFile':
+      case 'newSource': promptNewFile('.c'); break;
+      case 'newHeader': promptNewFile('.h'); break;
+      case 'saveFile': saveCurrentFile(); break;
+      case 'saveAll': saveAllFiles(); statusText.textContent = '모든 파일이 저장되었습니다.'; break;
+      case 'resetProject': confirmResetProject(); break;
+      case 'undo': codeInput.focus(); performUndo(); break;
+      case 'redo': codeInput.focus(); performRedo(); break;
+      case 'comment': pushUndoSnapshot(); toggleComment(true); break;
+      case 'uncomment': pushUndoSnapshot(); toggleComment(false); break;
+      case 'focusExplorer': switchRightDock('explorer'); $('seSearch').focus(); break;
+      case 'showProps': switchRightDock('properties'); break;
+      case 'showOutput': switchBottomDock('output'); break;
+      case 'showErrors': switchBottomDock('errors'); break;
+      case 'showStdin': switchBottomDock('stdin'); stdinInput.focus(); break;
+      case 'clearOutput': outputLog.textContent = ''; break;
+      case 'buildOnly': compileAndRun({ openConsole: false }); break;
+      case 'runDebug': compileAndRun({ openConsole: true }); break;
+      case 'runNoDebug': compileAndRun({ openConsole: true }); break;
+      case 'toggleBp': toggleBreakpoint(getCursorPos().line); break;
+      case 'clearAllBp': state.breakpoints = {}; updateHighlightAndGutter(); break;
+      case 'fontInc':
+        state.zoom = Math.min(150, state.zoom + 20);
+        $('zoomSelect').value = String(state.zoom);
+        applyZoom();
+        break;
+      case 'fontDec':
+        state.zoom = Math.max(80, state.zoom - 20);
+        $('zoomSelect').value = String(state.zoom);
+        applyZoom();
+        break;
+      case 'setCompilerGcc': setCompiler('gcc-head-c'); break;
+      case 'setCompilerClang': setCompiler('clang-head-c'); break;
+      case 'showAbout':
+        showModal('Microsoft Visual Studio 정보',
+          `<div style="display:flex; align-items:center; gap:12px;">
+            <svg width="36" height="36" viewBox="0 0 24 24"><path d="M17.5 2L8.5 10.6L3.8 7L1.5 8.2V15.8L3.8 17L8.5 13.4L17.5 22L22.5 19.6V4.4L17.5 2ZM17.5 16.3L11.7 12L17.5 7.7V16.3Z" fill="#A371F7"/></svg>
+            <div>
+              <strong>Microsoft Visual Studio 2022 (Web C IDE)</strong><br>
+              <span style="color:#9D9D9D;">Wandbox API (GCC / Clang) 연동 버전</span>
+            </div>
+          </div>
+          <div style="color:#CCCCCC; margin-top:6px;">
+            단축키: F5 (디버깅 시작), Ctrl+Shift+B (빌드), Ctrl+S (저장), F9 (중단점), Ctrl+Q (빠른 검색)
+          </div>`,
+          [{ text: '확인', primary: true }]
+        );
+        break;
+    }
+  }
+
+  /* ==========================================================================
+     Resizable Split Panes
+     ========================================================================== */
+  (() => {
+    // Horizontal resizer (Bottom Dock height)
+    const resH = $('resizerH');
+    const bottomDock = $('bottomDock');
+    let dragH = false, startY = 0, startH = 0;
+
+    resH.addEventListener('mousedown', e => {
+      dragH = true;
+      resH.classList.add('dragging');
+      startY = e.clientY;
+      startH = bottomDock.offsetHeight;
+    });
+
+    // Vertical resizer (Right Dock width)
+    const resV = $('resizerV');
+    const rightDock = $('rightDock');
+    let dragV = false, startX = 0, startW = 0;
+
+    resV.addEventListener('mousedown', e => {
+      dragV = true;
+      resV.classList.add('dragging');
+      startX = e.clientX;
+      startW = rightDock.offsetWidth;
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (dragH) {
+        const nextH = Math.max(90, Math.min(window.innerHeight * 0.65, startH - (e.clientY - startY)));
+        bottomDock.style.height = nextH + 'px';
+      }
+      if (dragV) {
+        const nextW = Math.max(180, Math.min(500, startW - (e.clientX - startX)));
+        rightDock.style.width = nextW + 'px';
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (dragH) { dragH = false; resH.classList.remove('dragging'); }
+      if (dragV) { dragV = false; resV.classList.remove('dragging'); }
+    });
+  })();
+
+  /* ==========================================================================
+     Event Listeners
+     ========================================================================== */
+  function closeAllMenus() {
+    document.querySelectorAll('.menu-item.open').forEach(m => m.classList.remove('open'));
+  }
+
+  // Menu Bar dropdowns
+  document.querySelectorAll('.menu-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.stopPropagation();
+      const wasOpen = item.classList.contains('open');
+      closeAllMenus();
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menubar')) closeAllMenus();
+    if (!e.target.closest('.quick-search-wrap')) $('searchResults').classList.remove('show');
+  });
+
+  // Global command buttons
+  document.addEventListener('click', e => {
+    const cmdEl = e.target.closest('[data-cmd]');
+    if (cmdEl) {
+      e.stopPropagation();
+      executeCommand(cmdEl.dataset.cmd);
+    }
+  });
+
+  // Quick Search (Ctrl+Q)
+  const quickSearch = $('quickSearch');
+  const searchResults = $('searchResults');
+  const SEARCH_COMMANDS = [
+    { label: '디버깅 시작 (F5)', cmd: 'runDebug' },
+    { label: '솔루션 빌드 (Ctrl+Shift+B)', cmd: 'buildOnly' },
+    { label: '새 파일 추가 (Ctrl+N)', cmd: 'newFile' },
+    { label: '모두 저장 (Ctrl+Shift+S)', cmd: 'saveAll' },
+    { label: '표준 입력 (stdin) 열기', cmd: 'showStdin' },
+    { label: '오류 목록 열기', cmd: 'showErrors' },
+    { label: '컴파일러: GCC (gcc-head-c)', cmd: 'setCompilerGcc' },
+    { label: '컴파일러: Clang (clang-head-c)', cmd: 'setCompilerClang' }
+  ];
+
+  quickSearch.addEventListener('input', () => {
+    const q = quickSearch.value.trim().toLowerCase();
+    if (!q) { searchResults.classList.remove('show'); return; }
+    const fileHits = Object.keys(state.files)
+      .filter(f => f.toLowerCase().includes(q))
+      .map(f => ({ label: f, type: '파일', file: f }));
+    const cmdHits = SEARCH_COMMANDS
+      .filter(c => c.label.toLowerCase().includes(q))
+      .map(c => ({ label: c.label, type: '명령', cmd: c.cmd }));
+
+    const all = [...fileHits, ...cmdHits];
+    if (all.length === 0) {
+      searchResults.innerHTML = `<div class="search-res-item" style="color:#888;">검색 결과 없음</div>`;
+    } else {
+      searchResults.innerHTML = all.map((r, i) =>
+        `<div class="search-res-item" data-sidx="${i}"><span>${escapeHtml(r.label)}</span><span class="search-res-type">${r.type}</span></div>`
+      ).join('');
+      searchResults._items = all;
+    }
+    searchResults.classList.add('show');
+  });
+
+  searchResults.addEventListener('click', e => {
+    const item = e.target.closest('[data-sidx]');
+    if (!item || !searchResults._items) return;
+    const hit = searchResults._items[parseInt(item.dataset.sidx, 10)];
+    if (hit.file) openFile(hit.file);
+    else if (hit.cmd) executeCommand(hit.cmd);
+    quickSearch.value = '';
+    searchResults.classList.remove('show');
+  });
+
+  // Editor events
+  codeInput.addEventListener('input', () => {
+    onCodeChanged();
+    syncScroll();
+  });
+  codeInput.addEventListener('scroll', syncScroll);
+  codeInput.addEventListener('click', () => {
+    updateActiveLineUI();
+    syncScroll();
+  });
+  codeInput.addEventListener('keyup', () => {
+    updateActiveLineUI();
+    syncScroll();
+  });
+
+  const AUTO_PAIRS = { '{': '}', '(': ')', '[': ']', '"': '"', "'": "'" };
+  const CLOSING_CHARS = new Set(['}', ')', ']', '"', "'"]);
+
+  codeInput.addEventListener('keydown', e => {
+    // Do not interfere with Korean/IME composition
+    if (e.isComposing || e.keyCode === 229) return;
+
+    // Custom Undo / Redo
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        performUndo();
+        return;
+      }
+      if (k === 'y' || (k === 'z' && e.shiftKey)) {
+        e.preventDefault();
+        performRedo();
+        return;
+      }
+    }
+
+    const s = codeInput.selectionStart;
+    const end = codeInput.selectionEnd;
+    const val = codeInput.value;
+
+    // 1. Auto-close pairs & wrap selection: { } ( ) [ ] " '
+    if (AUTO_PAIRS[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      // Skip-over for quotes when right next to identical quote
+      if ((e.key === '"' || e.key === "'") && s === end && val[s] === e.key) {
+        e.preventDefault();
+        codeInput.setSelectionRange(s + 1, s + 1);
+        updateActiveLineUI();
+        return;
+      }
+      e.preventDefault();
+      pushUndoSnapshot();
+      const openCh = e.key;
+      const closeCh = AUTO_PAIRS[e.key];
+      const selected = val.slice(s, end);
+      codeInput.value = val.slice(0, s) + openCh + selected + closeCh + val.slice(end);
+      if (s !== end) {
+        codeInput.setSelectionRange(s + 1, end + 1);
+      } else {
+        codeInput.setSelectionRange(s + 1, s + 1);
+      }
+      onCodeChanged();
+      return;
+    }
+
+    // 2. Closing bracket skip-over: } ) ]
+    if (CLOSING_CHARS.has(e.key) && s === end && val[s] === e.key && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      codeInput.setSelectionRange(s + 1, s + 1);
+      updateActiveLineUI();
+      return;
+    }
+
+    // 3. Backspace: delete empty pair OR delete 4-space tab stop at once
+    if (e.key === 'Backspace' && s === end && s > 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const prevCh = val[s - 1];
+      const nextCh = val[s];
+      // 3-a. Empty pair deletion: {} () [] "" ''
+      if (AUTO_PAIRS[prevCh] === nextCh) {
+        e.preventDefault();
+        pushUndoSnapshot();
+        codeInput.value = val.slice(0, s - 1) + val.slice(s + 1);
+        codeInput.setSelectionRange(s - 1, s - 1);
+        onCodeChanged();
+        return;
+      }
+      // 3-b. Leading indentation spaces on current line -> delete to previous 4-space tab stop
+      const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+      const beforeInLine = val.slice(lineStart, s);
+      if (beforeInLine.length > 0 && /^ +$/.test(beforeInLine)) {
+        e.preventDefault();
+        pushUndoSnapshot();
+        const removeCount = (beforeInLine.length % 4) || 4;
+        codeInput.value = val.slice(0, s - removeCount) + val.slice(s);
+        codeInput.setSelectionRange(s - removeCount, s - removeCount);
+        onCodeChanged();
+        return;
+      }
+      // 3-c. Inline 4 consecutive spaces right before caret -> delete 4 spaces at once
+      if (s >= 4 && val.slice(s - 4, s) === '    ') {
+        e.preventDefault();
+        pushUndoSnapshot();
+        codeInput.value = val.slice(0, s - 4) + val.slice(s);
+        codeInput.setSelectionRange(s - 4, s - 4);
+        onCodeChanged();
+        return;
+      }
+    }
+
+    // 4. Tab (4 spaces, multi-line supported) & Shift+Tab (unindent)
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      pushUndoSnapshot();
+      const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+      const hasMultiLine = val.slice(s, end).includes('\n');
+
+      if (e.shiftKey) {
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+        const block = val.slice(lineStart, lineEnd);
+        const lines = block.split('\n');
+        let firstRemoved = 0;
+        let totalRemoved = 0;
+        const updated = lines.map((ln, idx) => {
+          const m = ln.match(/^ {1,4}/);
+          if (m) {
+            const rm = m[0].length;
+            if (idx === 0) firstRemoved = rm;
+            totalRemoved += rm;
+            return ln.slice(rm);
+          }
+          return ln;
+        }).join('\n');
+        codeInput.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
+        codeInput.setSelectionRange(Math.max(lineStart, s - firstRemoved), Math.max(lineStart, end - totalRemoved));
+        onCodeChanged();
+      } else if (hasMultiLine) {
+        let lineEnd = val.indexOf('\n', end);
+        if (lineEnd === -1) lineEnd = val.length;
+        const block = val.slice(lineStart, lineEnd);
+        const lines = block.split('\n');
+        const updated = lines.map(ln => '    ' + ln).join('\n');
+        codeInput.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
+        codeInput.setSelectionRange(s + 4, end + lines.length * 4);
+        onCodeChanged();
+      } else {
+        codeInput.value = val.slice(0, s) + '    ' + val.slice(end);
+        codeInput.setSelectionRange(s + 4, s + 4);
+        onCodeChanged();
+      }
+      return;
+    }
+
+    // 5. Smart Enter: expand {|} into 3-line block or maintain indent
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      pushUndoSnapshot();
+      const lineStart = val.lastIndexOf('\n', s - 1) + 1;
+      const curLineText = val.slice(lineStart, s);
+      const indentMatch = curLineText.match(/^\s*/);
+      const baseIndent = indentMatch ? indentMatch[0] : '';
+
+      if (s === end && val[s - 1] === '{' && val[s] === '}') {
+        const innerIndent = baseIndent + '    ';
+        const insert = '\n' + innerIndent + '\n' + baseIndent;
+        codeInput.value = val.slice(0, s) + insert + val.slice(end);
+        const newPos = s + 1 + innerIndent.length;
+        codeInput.setSelectionRange(newPos, newPos);
+      } else {
+        let indent = baseIndent;
+        if (curLineText.trim().endsWith('{')) indent += '    ';
+        const insert = '\n' + indent;
+        codeInput.value = val.slice(0, s) + insert + val.slice(end);
+        codeInput.setSelectionRange(s + insert.length, s + insert.length);
+      }
+      onCodeChanged();
+      syncScroll();
+      return;
+    }
+
+    // Record undo snapshot before regular typing/deletion
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) {
+      pushUndoSnapshot();
+    }
+  });
+
+  // Gutter breakpoint click
+  editorGutter.addEventListener('click', e => {
+    const bp = e.target.closest('[data-bp]');
+    if (bp) toggleBreakpoint(parseInt(bp.dataset.bp, 10));
+  });
+
+  // Tab well clicks
+  tabWell.addEventListener('click', e => {
+    const closeBtn = e.target.closest('[data-close]');
+    if (closeBtn) {
+      e.stopPropagation();
+      closeTab(closeBtn.dataset.close);
+      return;
+    }
+    const tab = e.target.closest('[data-file]');
+    if (tab) openFile(tab.dataset.file);
+  });
+
+  // Symbol navigation jump
+  navSymbol.addEventListener('change', () => {
+    const ln = parseInt(navSymbol.value, 10);
+    if (ln) jumpToLine(ln);
+  });
+
+  // Zoom & Config selectors
+  $('zoomSelect').addEventListener('change', e => {
+    state.zoom = parseInt(e.target.value, 10);
+    applyZoom();
+  });
+  $('configSelect').addEventListener('change', e => {
+    state.config = e.target.value;
+    updatePropertiesPane();
+  });
+  $('platformSelect').addEventListener('change', e => {
+    state.platform = e.target.value;
+    updatePropertiesPane();
+  });
+  $('compilerSelect').addEventListener('change', e => {
+    setCompiler(e.target.value);
+  });
+
+  // Quick sample selector
+  const QUICK_SAMPLES = {
+    scanf: `#include <stdio.h>\n#include "utils.h"\n\nint main(void) {\n    int a = 0, b = 0;\n    printf("두 정수를 입력하세요 (예: 12 34): ");\n    if (scanf("%d %d", &a, &b) == 2) {\n        printf("합계: %d, 곱: %d\\n", add(a, b), multiply(a, b));\n    } else {\n        printf("입력이 올바르지 않습니다.\\n");\n    }\n    return 0;\n}\n`,
+    hello: `#include <stdio.h>\n\nint main(void) {\n    printf("Hello, Visual Studio 2022 C IDE!\\n");\n    return 0;\n}\n`,
+    array: `#include <stdio.h>\n\nint main(void) {\n    int n = 5;\n    printf("1부터 N까지 합을 구할 N 입력: ");\n    scanf("%d", &n);\n    int sum = 0;\n    for (int i = 1; i <= n; i++) sum += i;\n    printf("1부터 %d까지의 합 = %d\\n", n, sum);\n    return 0;\n}\n`
+  };
+  $('sampleSelect').addEventListener('change', e => {
+    const key = e.target.value;
+    if (!key || !QUICK_SAMPLES[key]) return;
+    if (!state.activeFile || state.activeFile.endsWith('.h')) {
+      openFile('main.c');
+    }
+    codeInput.value = QUICK_SAMPLES[key];
+    onCodeChanged();
+    e.target.value = '';
+  });
+
+  // Solution Explorer clicks
+  seTree.addEventListener('click', e => {
+    const delBtn = e.target.closest('[data-del]');
+    if (delBtn) { e.stopPropagation(); confirmDeleteFile(delBtn.dataset.del); return; }
+    const renBtn = e.target.closest('[data-rename]');
+    if (renBtn) { e.stopPropagation(); promptRenameFile(renBtn.dataset.rename); return; }
+    const folder = e.target.closest('[data-folder]');
+    if (folder) {
+      const id = folder.dataset.folder;
+      if (state.collapsedFolders.has(id)) state.collapsedFolders.delete(id);
+      else state.collapsedFolders.add(id);
+      renderSolutionExplorer();
+      return;
+    }
+    const fileNode = e.target.closest('[data-file]');
+    if (fileNode) openFile(fileNode.dataset.file);
+  });
+
+  $('seSearch').addEventListener('input', renderSolutionExplorer);
+  $('btnSeDelete').addEventListener('click', () => {
+    if (state.activeFile) confirmDeleteFile(state.activeFile);
+  });
+  $('btnSeCollapse').addEventListener('click', () => {
+    ['refs', 'deps', 'headers', 'resources', 'sources'].forEach(id => state.collapsedFolders.add(id));
+    renderSolutionExplorer();
+  });
+
+  // Bottom & Right Dock tab switches
+  document.querySelectorAll('.bottom-dock .dock-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchBottomDock(tab.dataset.dock));
+  });
+  document.querySelectorAll('.right-dock .dock-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchRightDock(tab.dataset.right));
+  });
+  $('btnClearBottom').addEventListener('click', () => {
+    outputLog.textContent = '';
+    terminalLog.textContent = '';
+  });
+
+  // Error List filter pills & row click-to-jump
+  document.querySelectorAll('.filter-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const sev = pill.dataset.sev;
+      state.filters[sev] = !state.filters[sev];
+      pill.classList.toggle('active', state.filters[sev]);
+      renderErrorList();
+    });
+  });
+  $('errorTableBody').addEventListener('click', e => {
+    const row = e.target.closest('tr[data-didx]');
+    const items = $('errorTableBody')._items;
+    if (!row || !items) return;
+    const diag = items[parseInt(row.dataset.didx, 10)];
+    if (!diag) return;
+    if (state.files[diag.file] && state.activeFile !== diag.file) {
+      openFile(diag.file);
+    }
+    jumpToLine(diag.line);
+  });
+
+  // Stdin quick sample chips
+  document.querySelectorAll('.sample-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      stdinInput.value = chip.dataset.stdin || '';
+      stdinInput.focus();
+    });
+  });
+
+  // Debug Console buttons & direct click-to-focus
+  $('btnCloseConsole').addEventListener('click', () => debugConsole.classList.remove('open'));
+  consoleBody.addEventListener('click', () => {
+    const inlineTa = $('consoleInlineInput');
+    if (inlineTa) inlineTa.focus();
+  });
+  $('btnConsoleSubmit').addEventListener('click', () => {
+    if (state.consoleMode === 'input') {
+      submitConsoleStdin();
+    } else {
+      const entryFile = resolveEntryFile();
+      if (entryFile) openInteractiveConsoleInput(entryFile, stdinInput.value);
+    }
+  });
+  $('btnConsoleNewInput').addEventListener('click', () => {
+    const entryFile = resolveEntryFile();
+    if (entryFile) openInteractiveConsoleInput(entryFile, '');
+  });
+  $('btnConsoleClear').addEventListener('click', () => {
+    if (state.consoleMode === 'input') {
+      const inlineTa = $('consoleInlineInput');
+      if (inlineTa) {
+        inlineTa.value = '';
+        stdinInput.value = '';
+        inlineTa.focus();
+      }
+    } else {
+      consoleBody.innerHTML = '';
+    }
+  });
+  $('btnToggleEnterMode').addEventListener('click', () => {
+    state.enterSubmits = !state.enterSubmits;
+    $('btnToggleEnterMode').textContent = state.enterSubmits
+      ? 'Enter 동작: 즉시 실행'
+      : 'Enter 동작: 줄바꿈';
+    const inlineTa = $('consoleInlineInput');
+    if (inlineTa) inlineTa.focus();
+  });
+
+  // Modal close
+  $('modalCloseBtn').addEventListener('click', closeModal);
+  $('modalOverlay').addEventListener('click', e => {
+    if (e.target === $('modalOverlay')) closeModal();
+  });
+
+  // Global Keyboard Shortcuts
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (debugConsole.classList.contains('open')) debugConsole.classList.remove('open');
+      else if ($('modalOverlay').classList.contains('open')) closeModal();
+      closeAllMenus();
+    } else if (e.key === 'F5') {
+      e.preventDefault();
+      compileAndRun({ openConsole: true });
+    } else if (e.key === 'F9') {
+      e.preventDefault();
+      toggleBreakpoint(getCursorPos().line);
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      compileAndRun({ openConsole: false });
+    } else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveAllFiles();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      saveCurrentFile();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'q') {
+      e.preventDefault();
+      quickSearch.focus();
+    } else if ((e.ctrlKey || e.metaKey) && e.key === ';') {
+      e.preventDefault();
+      switchRightDock('explorer');
+      $('seSearch').focus();
+    }
+  });
+
+  /* ==========================================================================
+     Initialization
+     ========================================================================== */
+  loadProject();
+  setCompiler(state.compiler);
+  applyZoom();
+  renderTabs();
+  renderSolutionExplorer();
+  renderEditorContent();
+  renderErrorList();
+})();
+</script>
+</body>
+</html>
